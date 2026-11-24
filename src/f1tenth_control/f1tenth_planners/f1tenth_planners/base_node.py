@@ -291,7 +291,7 @@ class PlannerControllerNode(Node):
         self._new_move(DriveMove(
             self.pose, str(msg.mode), float(msg.turn_sign), math.radians(mag),
             horizon=self.drive_horizon(), speed=float(msg.speed),
-            trigger_distance=self.r_min + self.wall_turn_margin))
+            trigger_distance=self.r_min + self.wall_turn_margin, turn_radius=self.r_min))
 
     def drive_horizon(self) -> float:
         """How far ahead an open-ended drive move's rolling target sits [m]."""
@@ -588,7 +588,7 @@ class PlannerControllerNode(Node):
             front = (self.front_distance
                      if self._fresh(self.front_distance_time, self.front_distance_max_age, now)
                      else None)
-            if move.update_front_distance(front):
+            if move.update_front_distance(front, pose):
                 self.get_logger().info(f'DRIVE | wall_turn committed at {front:.2f} m: '
                                        f'{move.describe()}')
                 self.path = None

@@ -19,16 +19,20 @@ around an obstacle with a cost, this plans an explicit detour inside the same
 corridor; where the corridor is blocked from wall to wall, no path exists and
 the car stops and replans until one does.
 
-rrt_target_retreat (default false) changes that last case: instead of stopping,
-the goal retreats to the furthest free point on the corridor's centreline and
-the car drives there. It matters for a DRIVE move, whose target is a rolling
-point rrt_corridor_length_drive_m ahead and therefore enters any wall closer
-than that; a terminal target's own point never moves, so refusing to plan into
-it stays the right answer. See the parameter's description in stack_params.yaml.
+A ROLLING target (a drive move's point rrt_corridor_length_drive_m ahead) is
+the exception: when RRT* cannot reach it, the goal retreats to the furthest
+point the car can reach along the corridor's centreline and the car drives
+there. That point is the planner's own invention, so a wall closer than the
+horizon is no reason to stop -- without the retreat a wall_turn parked the car
+~2.45 m from the wall, short of its 1.65 m trigger, and never turned (campaign3,
+2026-11-24). rrt_target_retreat (default false) extends the same retreat to
+terminal targets, whose own point never moves, so refusing to plan into them
+stays the default. See the parameter's description in stack_params.yaml.
 """
 
 import math
 
+from f1tenth_description.vehicle_frames import base_front_x
 from f1tenth_params.corridor_geometry import corridor_curves_to_pose, CORRIDOR_WIDTH_RATIO
 from f1tenth_params.param_defaults import get_value
 from f1tenth_planners.base_node import PlannerControllerNode, relaxed_obstacles, run_node
@@ -100,26 +104,44 @@ def plan_in_corridor(pose, target: PlanTarget, obstacles: Obstacles, corridor,
     return result, polygon
 
 
-def retreat_goal(corridor, obstacles: Obstacles, pose, min_distance: float):
-    """Return the furthest FREE point on the centreline, or None (rrt_target_retreat).
+def retreat_goal(corridor, obstacles: Obstacles, pose, min_distance: float,
+                 lead: float = 0.0):
+    """Return the furthest point reachable along the centreline, or None (the retreat).
 
-    Walks the centreline from the far end back towards the car and returns the
-    first point clear of the obstacle circles. The centreline is inside the
-    corridor by construction, so no polygon test is needed. Returns None once
-    the walk reaches ``min_distance`` of the car: everything still untested is
-    nearer than that, so there is no useful goal left to drive to.
+    Walks the centreline FROM THE CAR outwards and stops at the first sample
+    that is blocked, or that the step from the previous sample is blocked to.
+    Walking outwards, not back from the far end, is what keeps the goal on the
+    car's side of a wall: a rolling target that has passed THROUGH a wall is
+    free again behind it (a wall track is a segment with a clearance, not a
+    solid), and a walk from the far end returned that point, which RRT* cannot
+    reach either (a car 2.0 m from the wall never moved). The goal is then
+    pulled back ``lead`` metres along the centreline: the clearance is checked
+    at base_link, and the bumper is base_front_x ahead of it, so without the
+    lead a drive straight at a wall would park its bumper on the wall. The
+    centreline is inside the corridor by construction, so no polygon test is
+    needed. Returns None when the goal is nearer than ``min_distance``: there
+    is no useful goal left to drive to.
     """
     start = np.array(pose[:2], dtype=float)
     relaxed = relaxed_obstacles(obstacles, [start])
     xc = np.asarray(corridor['xc'], dtype=float)
     yc = np.asarray(corridor['yc'], dtype=float)
-    for i in range(len(xc) - 1, -1, -1):
-        px, py = float(xc[i]), float(yc[i])
-        if math.hypot(px - start[0], py - start[1]) < min_distance:
-            return None
-        if relaxed.point_free(px, py):
-            return np.array([px, py], dtype=float)
-    return None
+    s = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(xc), np.diff(yc)))])
+    last = 0
+    for i in range(1, len(xc)):
+        cur = (float(xc[i]), float(yc[i]))
+        if not (relaxed.point_free(*cur)
+                and relaxed.segment_free((float(xc[i - 1]), float(yc[i - 1])), cur)):
+            break
+        last = i
+    if last < len(xc) - 1:  # blocked: keep the bumper clear of the block too
+        last = int(np.searchsorted(s, s[last] - max(lead, 0.0), side='right')) - 1
+    if last <= 0:
+        return None
+    goal = np.array([xc[last], yc[last]], dtype=float)
+    if math.hypot(goal[0] - start[0], goal[1] - start[1]) < min_distance:
+        return None
+    return goal
 
 
 class CorridorRrtNode(PlannerControllerNode):
@@ -142,10 +164,12 @@ class CorridorRrtNode(PlannerControllerNode):
             seed=None if seed < 0 else seed)
         self.half_width_start = float(p('corr_half_width_start_m'))
         self.drive_length = float(p('rrt_corridor_length_drive_m'))
+        # Terminal targets only: a rolling (drive) target always retreats.
         self.target_retreat = bool(p('rrt_target_retreat'))
         # Half the shortest corridor: below this the retreated goal is so close
         # that pure pursuit has nothing to track, so stopping is the honest answer.
         self.retreat_min = 0.5 * float(p('rrt_corridor_length_min_m'))
+        self.bumper_lead = float(base_front_x())
         self.corridor = None
         self.polygon = None
         self.last_result = None
@@ -166,8 +190,9 @@ class CorridorRrtNode(PlannerControllerNode):
             return np.array([pose[:2], [target.x, target.y]], dtype=float)
         result, polygon = plan_in_corridor(pose, target, obstacles, corridor, self.rrt_config)
         self.corridor, self.polygon, self.last_result = corridor, polygon, result
-        if not result.solved and self.target_retreat:
-            retreat = retreat_goal(corridor, obstacles, pose, self.retreat_min)
+        if not result.solved and (self.target_retreat or not target.terminal):
+            retreat = retreat_goal(corridor, obstacles, pose, self.retreat_min,
+                                   lead=self.bumper_lead)
             if retreat is not None:
                 retried, polygon = plan_in_corridor(pose, target, obstacles, corridor,
                                                     self.rrt_config, goal=retreat)

@@ -209,6 +209,34 @@ class TestRrt:
         assert goal is not None
         assert goal[0] == pytest.approx(4.0, abs=0.05)
 
+    def test_retreat_goal_stays_on_the_near_side_of_a_wall_the_target_is_behind(self):
+        # A rolling target 3 m ahead, a wall track 2.3 m ahead: the target is
+        # FREE (0.7 m behind the wall, more than the clearance), and a walk
+        # from the far end returned it -- unreachable, so the car never moved.
+        pose = (0.0, 0.0, 0.0)
+        target = PlanTarget(3.0, 0.0, 0.0, False)
+        corridor = build_corridor(pose, target, 0.64, R_MIN)
+        obs = Obstacles(walls=[(2.3, -3.0, 2.3, 3.0)], wall_clearance=0.32)
+        assert obs.point_free(3.0, 0.0)
+        goal = retreat_goal(corridor, obs, pose, 0.75)
+        assert goal is not None
+        assert 0.75 <= goal[0] <= 2.3 - 0.32
+        result, _ = plan_in_corridor(pose, target, obs, corridor,
+                                     RRTConfig(seed=7, time_budget_s=1.0), goal=goal)
+        assert result.solved
+
+    def test_retreat_goal_keeps_the_bumper_clear_with_a_lead(self):
+        pose = (0.0, 0.0, 0.0)
+        target = PlanTarget(3.0, 0.0, 0.0, False)
+        corridor = build_corridor(pose, target, 0.64, R_MIN)
+        obs = Obstacles(walls=[(2.3, -3.0, 2.3, 3.0)], wall_clearance=0.32)
+        bare = retreat_goal(corridor, obs, pose, 0.75)
+        led = retreat_goal(corridor, obs, pose, 0.75, lead=0.33)
+        assert led[0] == pytest.approx(bare[0] - 0.33, abs=0.06)
+        # a lead never pulls a clear corridor's end back: nothing blocks it
+        clear = retreat_goal(corridor, Obstacles(circles=[]), pose, 0.75, lead=0.33)
+        assert clear[0] == pytest.approx(3.0, abs=0.05)
+
     def test_plan_in_corridor_reaches_an_overridden_goal(self):
         pose = (0.0, 0.0, 0.0)
         target = PlanTarget(4.0, 0.0, 0.0, True)
@@ -306,6 +334,21 @@ class TestMoves:
         assert not m.update_front_distance(1.0)          # once
         t = m.target((1.0, 0.0, 0.0))
         assert (t.x, t.y) == (pytest.approx(1.0), pytest.approx(3.0))
+
+    @pytest.mark.parametrize('sign', [1.0, -1.0])
+    def test_wall_turn_follows_the_line_leaving_the_r_min_arc(self, sign):
+        # Committed at (1, 0) heading +x: the line starts at the end of the
+        # R_min quarter circle, (1 + R, sign*R), and runs along the new heading.
+        m = DriveMove((0.0, 0.0, 0.0), 'wall_turn', sign, math.pi / 2, 3.0, 1.6,
+                      turn_radius=R_MIN)
+        assert m.update_front_distance(1.5, (1.0, 0.0, 0.0))
+        assert m.anchor == (pytest.approx(1.0 + R_MIN), pytest.approx(sign * R_MIN))
+        t = m.target((1.0, 0.0, 0.0))   # still before the line: its start + horizon
+        assert (t.x, t.y) == (pytest.approx(1.0 + R_MIN), pytest.approx(sign * (R_MIN + 3.0)))
+        assert t.yaw == pytest.approx(sign * math.pi / 2) and not t.terminal
+        # on the way: rolls along the line, ignoring the car's sideways offset
+        t = m.target((1.0 + R_MIN + 0.2, sign * (R_MIN + 1.0), sign * math.pi / 2))
+        assert (t.x, t.y) == (pytest.approx(1.0 + R_MIN), pytest.approx(sign * (R_MIN + 4.0)))
 
     def test_wall_turn_without_a_side_is_straight(self):
         assert DriveMove((0, 0, 0), 'wall_turn', 0.0, 1.0, 3.0, 1.6).mode == 'straight'

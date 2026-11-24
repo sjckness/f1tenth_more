@@ -10,6 +10,13 @@ l'analisi che la sostiene: `Evidence: docs/analysis/<area>/<id>/report.md`.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-24
+
+### Changed
+- Descrizione di `rrt_target_retreat` (default invariato, `false`): ora vale solo per i target
+  terminali, perché da [`f1tenth_planners` 0.2.0](../f1tenth_control/f1tenth_planners/CHANGELOG.md)
+  un target rolling (move drive) arretra sempre. Nessun valore cambiato.
+
 ## [0.4.0] - 2026-11-24
 
 ### Added

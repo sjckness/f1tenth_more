@@ -27,7 +27,12 @@ semantics, so corridor_rrt and p2p_geometric honour the same mission files:
                 stop_condition ends it. 'straight' holds the heading the move
                 started with; 'wall_turn' does that until the front wall is
                 within the turn's trigger distance, then turns by turn_mag_deg
-                toward turn_sign once and holds the new heading.
+                toward turn_sign once and follows the line that leaves the end
+                of an R_min arc from the commit pose along the new heading.
+                Not "the new heading from wherever the car is": at the commit
+                that point lies 3 m straight beside the car, behind the
+                corridor's own side wall whenever the opening is still ahead
+                (a 1.6 m side corridor stalled the car at its commit point).
   ObjectMove    /mpc/goal_object    the standoff point short of a tracked
                 target, refreshed every tick. Arrival is mpc_corr's
                 ObjectStopLatch, reported on /mpc/object_status; the mission's
@@ -217,7 +222,8 @@ class DriveMove(Move):
     open_ended = True
 
     def __init__(self, start_pose, mode: str, turn_sign: float, turn_mag: float,
-                 horizon: float, trigger_distance: float, speed=None):
+                 horizon: float, trigger_distance: float, speed=None,
+                 turn_radius: float = 0.0):
         super().__init__(speed)
         self.mode = mode if mode in ('straight', 'wall_turn') else 'straight'
         if self.mode == 'wall_turn' and turn_sign == 0.0:
@@ -227,22 +233,48 @@ class DriveMove(Move):
         self.turn_mag = abs(float(turn_mag))
         self.horizon = float(horizon)
         self.trigger_distance = float(trigger_distance)
+        self.turn_radius = max(float(turn_radius), 0.0)
         self.committed = False
+        #: After the commit: the start of the line the move follows (odom).
+        self.anchor: Optional[Tuple[float, float]] = None
 
-    def update_front_distance(self, front_distance: Optional[float]) -> bool:
-        """Commit the wall turn once the wall is close enough; True on the commit tick."""
+    def update_front_distance(self, front_distance: Optional[float], pose=None) -> bool:
+        """Commit the wall turn once the wall is close enough; True on the commit tick.
+
+        With ``pose`` (the car at the commit) the move then follows the line
+        leaving the end of a ``turn_radius`` arc along the new heading
+        (TurnMove's circle); without it, the line through the car itself.
+        """
         if self.mode != 'wall_turn' or self.committed or front_distance is None:
             return False
         if 0.0 < front_distance <= self.trigger_distance:
             self.committed = True
             self.psi = wrap_pi(self.psi + self.turn_sign * self.turn_mag)
+            if pose is not None:
+                x0, y0 = float(pose[0]), float(pose[1])
+                psi0 = float(pose[2])
+                r, sign = self.turn_radius, self.turn_sign
+                cx, cy = x0 - sign * r * math.sin(psi0), y0 + sign * r * math.cos(psi0)
+                self.anchor = (cx + sign * r * math.sin(self.psi),
+                               cy - sign * r * math.cos(self.psi))
             return True
         return False
 
     def target(self, pose):
-        """Return a point ``horizon`` ahead of the car along the held heading (rolling)."""
-        return PlanTarget(pose[0] + self.horizon * math.cos(self.psi),
-                          pose[1] + self.horizon * math.sin(self.psi),
+        """Return a point ``horizon`` ahead along the held heading (rolling).
+
+        Before a wall turn's commit, and on a straight drive, ahead of the car
+        itself; after it, ahead of the car's projection onto the turn's line,
+        never behind the line's start.
+        """
+        if self.anchor is None:
+            return PlanTarget(pose[0] + self.horizon * math.cos(self.psi),
+                              pose[1] + self.horizon * math.sin(self.psi),
+                              self.psi, False)
+        ax, ay = self.anchor
+        along = max(project_onto_line((pose[0], pose[1]), self.anchor, self.psi), 0.0)
+        reach = along + self.horizon
+        return PlanTarget(ax + reach * math.cos(self.psi), ay + reach * math.sin(self.psi),
                           self.psi, False)
 
     def describe(self):

@@ -25,6 +25,7 @@ from f1tenth_planners.geometry import world_to_robot
 from f1tenth_planners.p2p_geometric_node import P2pGeometricNode
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Odometry
+import numpy as np
 import pytest
 import rclpy
 from rclpy.parameter import Parameter
@@ -99,6 +100,11 @@ class Car:
             c = math.cos(self.yaw)
             d = (self.front_wall_x - self.x) / c - 0.33 if c > 0.2 else -1.0
             self.node._front_cb(Float32(data=float(d)))
+            # ...and the same wall as a LiDAR wall track, which is what the
+            # planner keeps clear of: without it a rolling target 3 m ahead
+            # sails through the wall and the test misses the stall.
+            self.node.walls_odom = np.array([[self.front_wall_x, -6.0, self.front_wall_x, 6.0]])
+            self.node.walls_time = self.t
 
     def step(self):
         dt = self.node.ts
@@ -182,12 +188,20 @@ class TestBothModes:
         assert abs(car.yaw) < 0.1
         assert car.cmd[0] > 0.0
 
-    def test_wall_turn_turns_at_the_wall(self, car):
-        car.front_wall_x = 4.0
+    @pytest.mark.parametrize('wall_x', [5.33, 4.0, 2.78, 2.33],
+                             ids=['bumper_5.0m', 'bumper_3.67m', 'bumper_2.45m', 'bumper_2.0m'])
+    def test_wall_turn_turns_at_the_wall(self, car, wall_x):
+        # The wall is closer than the 3 m rolling target from the start (2.45 m
+        # is where corridor_rrt used to park, 2026-11-24) or becomes so on the
+        # way; the turn must still start at its trigger, not stall short of it.
+        car.front_wall_x = wall_x
         car.node._goal_drive_cb(DriveCommand(mode='wall_turn', turn_sign=1.0, turn_mag_deg=90.0,
                                              speed=0.5, d_safe=-1.0))
         assert car.run(15.0, until=lambda c: c.yaw > math.radians(70))
-        assert car.x < 4.0 - 0.33, 'turned before reaching the wall'
+        trigger = car.node.r_min + car.node.wall_turn_margin
+        bumper = [wall_x - x - 0.33 for _, x, _, yaw, _, _ in car.trace if yaw < 0.05]
+        assert min(bumper) < trigger + 0.15, 'turned before reaching the trigger'
+        assert min(wall_x - x for _, x, *_ in car.trace) > 0.33 + 0.3, 'too close to the wall'
         assert car.reached == 0
 
     def test_hold_stops_and_release_resumes(self, car):
