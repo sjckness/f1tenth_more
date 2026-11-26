@@ -201,3 +201,15 @@ components:
   comms:
     - package: f1tenth_comms
       launch_file: comms.launch.py
+
+  # f1tenth_logger raw_recorder_node: one session per start, a rosbag2 (mcap)
+  # of a preset's topics plus the ZED's own SVO2 (raw stereo + IMU), under
+  # ~/f1tenth_archive/raw/. In _CONDITIONAL_AUTO_START on the supervisor's
+  # enable_raw_recorder (default false; the teleop_hydra profile turns it on).
+  # Its own component: a restart closes the session and opens a new one, and
+  # must not take anything else with it. It only subscribes and calls the ZED
+  # node's start/stop_svo_rec. Enforced by f1tenth_bringup/test/
+  # test_raw_recorder_component.py.
+  raw_recorder:
+    - package: f1tenth_logger
+      launch_file: raw_recorder.launch.py

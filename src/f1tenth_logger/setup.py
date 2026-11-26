@@ -7,7 +7,7 @@ package_name = 'f1tenth_logger'
 
 setup(
     name=package_name,
-    version='0.1.1',
+    version='0.2.0',
     # test_campaign is its own subpackage so no module of the test-campaign
     # logger can collide with the mission logger's (see its __init__).
     packages=[package_name, package_name + '.test_campaign'],
@@ -47,6 +47,9 @@ setup(
             # so moving the package did not break the launch file.
             'mission_logger_node = f1tenth_logger.mission_logger_node:main',
             'mission_logger = f1tenth_logger.mission_logger_node:main',
+            # One rosbag2 + one ZED SVO2 per session, for manual driving (the
+            # raw_recorder component, teleop_hydra profile).
+            'raw_recorder_node = f1tenth_logger.raw_recorder_node:main',
             # Was invoked as `python3 scripts/mission_replay_video.py`. That
             # path no longer exists, so it gets a console script rather than
             # silently losing its manual entry point.

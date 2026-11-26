@@ -10,6 +10,16 @@ l'analisi che la sostiene: `Evidence: docs/analysis/<area>/<id>/report.md`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-26
+
+### Added
+- `enable_raw_recorder` (default `false`): avvia con lo stack il componente `raw_recorder`
+  (`f1tenth_logger` 0.2.0). Argomento di `supervisor_bringup.launch.py`; lo accende il profilo
+  `teleop_hydra`.
+
+### Fixed
+- `setup.py` diceva `0.4.0` mentre `package.xml` era a `0.4.1`: ora entrambi `0.5.0`.
+
 ## [0.4.1] - 2026-11-24
 
 ### Changed

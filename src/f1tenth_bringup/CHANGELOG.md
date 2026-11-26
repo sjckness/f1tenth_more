@@ -10,6 +10,20 @@ l'analisi che la sostiene: `Evidence: docs/analysis/<area>/<id>/report.md`.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-26
+
+### Added
+- Profilo `teleop_hydra`: guida manuale da tastiera (`scripts/car/drive.py` su linus, attraverso la
+  Guida del gateway) mentre il componente `raw_recorder` registra, dall'avvio allo stop dello stack,
+  un rosbag2 con tutta l'odometria (`/odom`, `/odometry/filtered`, `/ekf_global/odometry/filtered`
+  e i loro ingressi), TF, RGB e depth della ZED con i due `camera_info` (quello che legge Hydra), più
+  l'SVO2 della ZED (stereo grezza HD720 e IMU della camera). Spenti mission logger,
+  test_campaign_logger e llama-server.
+- Componente `raw_recorder` (`f1tenth_logger raw_recorder.launch.py`), in
+  `_CONDITIONAL_AUTO_START` sul nuovo parametro del supervisor `enable_raw_recorder` (argomento di
+  `supervisor_bringup.launch.py`, default da `stack_params.yaml`: `false`). Un restart del
+  componente chiude la sessione e ne apre una nuova.
+
 ## [0.5.0] - 2026-11-24
 
 ### Added

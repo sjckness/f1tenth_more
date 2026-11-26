@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>f1tenth_logger</name>
-  <version>0.1.1</version>
+  <version>0.2.0</version>
   <description>Post-mission run logging and analysis: the per-mission rosbag2
   recorder, a SQLite index over the runs it writes, and the replay/report tooling
   that reads them back. Split out of f1tenth_diagnostics, whose remit is live
@@ -37,6 +37,12 @@
   <!-- deserialize_message / get_message: mission_replay_video.py reads bags
        whose types are only known at runtime, from the bag's own metadata. -->
   <exec_depend>rosidl_runtime_py</exec_depend>
+  <!-- raw_recorder_node: zed_msgs/StartSvoRec and std_srvs/Trigger, the ZED
+       wrapper's start_svo_rec / stop_svo_rec (imported only when a preset
+       records the SVO). -->
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>zed_msgs</exec_depend>
   <!-- param_defaults.py: shared launch-param defaults (see f1tenth_params/config/
        stack_params.yaml). f1tenth_params is a dependency-free leaf package;
        depending on it here avoids the build-order cycle f1tenth_bringup would

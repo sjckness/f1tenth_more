@@ -358,6 +358,12 @@ _CONDITIONAL_AUTO_START = {
     # (self.enable_comms, launch argument enable_comms), defaulting from
     # stack_params.yaml; `stackctl.py start comms` runs it on demand.
     'comms': 'enable_comms',
+    # f1tenth_logger raw_recorder (2026-11-26): off by default, it writes GB
+    # per minute. Gated on this node's own declared parameter
+    # (self.enable_raw_recorder, launch argument enable_raw_recorder), like
+    # 'comms'; the teleop_hydra profile turns it on. A restart of the
+    # component closes the session and opens a new one.
+    'raw_recorder': 'enable_raw_recorder',
 }
 
 # FastDDS SHM transport hygiene (see module docstring's own paragraph on this) --
@@ -809,6 +815,13 @@ class ComponentSupervisorNode(Node):
         # file's own enable_comms (false).
         self.enable_comms = bool(
             self.declare_parameter('enable_comms', bool(get_value('enable_comms'))).value)
+        # f1tenth_logger raw_recorder (2026-11-26): whether 'raw_recorder' (one
+        # rosbag2 + one ZED SVO2 per stack run) auto-starts. Same shape as
+        # enable_comms, so a launch profile (teleop_hydra) turns it on through
+        # launch_arguments; a bare invocation falls back to stack_params.yaml.
+        self.enable_raw_recorder = bool(
+            self.declare_parameter('enable_raw_recorder',
+                                   bool(get_value('enable_raw_recorder'))).value)
         # Which planner-controller backs the drive lane (f1tenth_params/
         # planner_modes.py). The same declared-parameter shape again, so
         # `supervisor_bringup.launch.py planner_controller_mode:=corridor_rrt`
@@ -1332,13 +1345,15 @@ class ComponentSupervisorNode(Node):
         """
         Return the components to start now: the always ones, plus each gated one that is on.
 
-        'intelligence' and 'comms' read this node's own live declared parameters
-        (self.enable_intelligence, self.enable_comms), not a stack_params.yaml
+        'intelligence', 'comms' and 'raw_recorder' read this node's own live declared
+        parameters (self.enable_intelligence, self.enable_comms,
+        self.enable_raw_recorder), not a stack_params.yaml
         get_value() lookup -- see _CONDITIONAL_AUTO_START's own comment for why.
         Every other entry ('behavior', 'wall_distance') keeps the original
         get_value(flag) path unchanged.
         """
-        live = {'intelligence': self.enable_intelligence, 'comms': self.enable_comms}
+        live = {'intelligence': self.enable_intelligence, 'comms': self.enable_comms,
+                'raw_recorder': self.enable_raw_recorder}
         auto_start = set(_ALWAYS_AUTO_START)
         for name, flag in _CONDITIONAL_AUTO_START.items():
             gate = live[name] if name in live else get_value(flag)

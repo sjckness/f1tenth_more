@@ -68,9 +68,10 @@ def test_enable_comms_is_a_launch_argument_of_both_bringups():
 
 
 class _Supervisor:
-    def __init__(self, enable_intelligence, enable_comms):
+    def __init__(self, enable_intelligence, enable_comms, enable_raw_recorder=False):
         self.enable_intelligence = enable_intelligence
         self.enable_comms = enable_comms
+        self.enable_raw_recorder = enable_raw_recorder
 
 
 def _auto_start(monkeypatch, stack_params, **params):

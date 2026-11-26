@@ -10,6 +10,28 @@ l'analisi che la sostiene: `Evidence: docs/analysis/<area>/<id>/report.md`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-26
+
+### Added
+- `raw_recorder_node` e `launch/raw_recorder.launch.py`: una sessione per avvio, un rosbag2 (mcap,
+  diviso ogni `split_gb`) dei topic di un preset (`config/raw_recorder_presets.yaml`) più l'SVO2
+  registrato dalla ZED stessa (`start_svo_rec`: H265_LOSSLESS, poi H265 a 60000 kbit/s), sotto
+  `~/f1tenth_archive/raw/<data>_<preset>/` con `manifest.json`. Non segue `/mission/status`: è per
+  la guida manuale (profilo `teleop_hydra` di `f1tenth_bringup`). Rifiuta di partire e chiude la
+  sessione sotto `min_free_gb` di disco libero, restando vivo (niente respawn in nuove sessioni).
+  Stato su `/raw_recorder/status` (JSON, latched, 1 Hz).
+- Preset `hydra`: `/sensors/core`, `/commands/servo/position`, `/sensors/imu/raw`, `/odom`,
+  `/odometry/filtered`, `/slam/pose`, `/slam/pose_calibrated`, `/ekf_global/odometry/filtered`,
+  `/ackermann_drive`, `/tf`, `/tf_static`, `/camera/image_raw`, `/camera/camera_info`,
+  `/zed2/zed_node/depth/depth_registered`, `/zed2/zed_node/depth/camera_info`; SVO attivo.
+- Dipendenze: `rcl_interfaces`, `std_srvs`, `zed_msgs` (servizi SVO del wrapper ZED).
+
+### Notes
+- Il recorder usa l'API non deprecata di rosbag2_py (`Recorder(storage, record)`,
+  `start_spin()/record()/stop()`). Su linus con rosbag2 0.26.11, la versione dell'immagine,
+  l'API deprecata usata da `mission_logger_node` (`Recorder()` + `record(so, ro)` su un thread)
+  va in SIGSEGV quando il processo riceve SIGINT durante una registrazione; non toccato qui.
+
 ## [0.1.1] - 2026-11-24
 
 ### Changed

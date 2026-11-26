@@ -1,0 +1,27 @@
+# Launch profile teleop_hydra: car-stack start teleop_hydra
+#
+# Manual driving from the keyboard (scripts/car/drive.py on linus, through
+# the gateway's /teleop lane) while the raw_recorder component records, from
+# stack start to stack stop, the data Hydra needs:
+#   - a rosbag2 (mcap) with every odometry level (/odom dead reckoning,
+#     /odometry/filtered EKF 1, /ekf_global/odometry/filtered EKF 2) and their
+#     inputs, /tf + /tf_static, the camera RGB + registered depth + both
+#     camera_info (preset hydra, f1tenth_logger/config/raw_recorder_presets.yaml);
+#   - the ZED's own SVO2: the raw stereo pair at HD720 with the camera IMU.
+# Sessions: ~/f1tenth_archive/raw/<date>_hydra/ in the container
+# (the host's archive directory). A restart of the raw_recorder component
+# closes the session and opens a new one. Nothing autonomous is asked to
+# drive: no mission logger, no test_campaign_logger, no llama-server, so the
+# CPU and the disk go to the recording. The rest of the stack (EKFs, SLAM, the
+# hard stop and the behaviour tree's safety lane) runs as in every profile.
+#
+# Sections: see test_orin_rrt.yaml.
+launch_arguments:
+  enable_mission_logger: 'false'
+  enable_test_campaign_logger: 'false'
+  enable_intelligence: 'false'
+  enable_raw_recorder: 'true'
+component_args:
+  raw_recorder:
+    preset: hydra
+    svo: 'true'

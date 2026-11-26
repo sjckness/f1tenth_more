@@ -70,6 +70,52 @@ component_args:            # {componente di components.yaml: {argomento del suo 
   token `profile:=P profiles_dir:=...` e lascia com'erano gli altri token. Un token in
   `stack_args` vince sul profilo, e `ready.sh` lo segnala come WARN.
 
+## Guida da tastiera e registrazione per Hydra (`teleop_hydra`)
+
+Il profilo `teleop_hydra` serve a guidare a mano e intanto registrare i dati grezzi per Hydra. Il
+componente `raw_recorder` (`f1tenth_logger`) registra dall'avvio allo stop dello stack:
+
+- un rosbag2 (mcap) con:
+  - l'odometria a tutti i livelli (`/odom`, `/odometry/filtered`, `/ekf_global/odometry/filtered`) e
+    i loro ingressi;
+  - `/tf`, `/tf_static`;
+  - RGB, depth registrata e i due `camera_info` della ZED;
+- l'SVO2 della ZED: la coppia stereo grezza HD720 con l'IMU della camera.
+
+Restano spenti mission logger, test_campaign_logger e llama-server. Preset e topic:
+`src/f1tenth_logger/config/raw_recorder_presets.yaml`.
+
+```
+linus:  scripts/car/deploy.sh                 # serve un'immagine con f1tenth_logger >= 0.2.0
+        scripts/car/profiles.sh push
+Orin:   car-stack start teleop_hydra
+linus:  scripts/car/drive.py                  # tastiera; Invio prende la guida, q esce
+Orin:   car-stack stop                        # chiude bag e SVO
+```
+
+- **Guida** (`drive.py`): passa dalla Guida del gateway (lane `/teleop`), con le sue regole.
+  - Watchdog 250 ms: se la rete si ferma l'auto si ferma, e riparte solo dopo SPAZIO.
+  - Velocità 0, oppure da 0.4 a 1.0 m/s; retromarcia fino a 0.4 m/s; sterzo fino a 0.30 rad.
+  - Velocità e sterzo restano impostati: non serve tenere premuto.
+  - Il tunnel ssh e il token li prepara lo script. `drive.py -h` dà i tasti.
+  - L'hard stop LiDAR e la lane di sicurezza del BT vincono sulla tastiera.
+  - Non è l'arresto di emergenza: tieni in mano il radiocomando.
+- **Dove finiscono i dati**: `raw/<data>_hydra/` dentro l'archivio del container, cioè
+  `/scratch/fabiocar/f1tenth_container/archive/raw/` (`--archive separate`) oppure
+  `~/f1tenth_archive/raw/` (`--archive shared`). Ogni sessione contiene:
+  - `bag/`, il rosbag2, diviso ogni 4 GB;
+  - `<sessione>.svo2`;
+  - `manifest.json`: stato, dimensioni, modo SVO, immagine, `stack_args`; aggiornato ogni 30 s.
+
+  Fuori da `complete/`, quindi `f1tenth-archive.service` non lo sincronizza: si copia a mano.
+- **Disco**: circa 1,5 GB/min di bag più fino a 1,7 GB/min di SVO. Sotto 20 GB liberi il
+  recorder non parte, o chiude la sessione in corso.
+- **Nuova sessione senza riavviare lo stack** (comando non ancora provato sull'auto):
+  `docker exec -e ROS_SUPER_CLIENT=TRUE f1tenth_car /opt/f1tenth_ws/entrypoint.sh ros2 service call /restart_component f1tenth_messages/srv/RestartComponent "{component_name: raw_recorder}"`.
+- **Hydra offline**: `ros2 bag play <sessione>/bag` con `pose_source:=stack_tf`. Hydra legge
+  `/camera/image_raw`, `/zed2/zed_node/depth/depth_registered`, i `camera_info` e la posa da TF
+  `odom -> base_link -> zed2_*`. Contratto in `docs/analysis/_unsorted/2026-11-10_hydra-hil`.
+
 ## Test
 
 `scripts/car/tests/car_scripts_test.sh`: niente rete e niente ssh. Copre:

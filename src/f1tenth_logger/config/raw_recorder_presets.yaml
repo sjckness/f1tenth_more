@@ -1,0 +1,50 @@
+# Presets of raw_recorder_node (f1tenth_logger/raw_recorder.py): what one
+# session records. A session runs from the start of the raw_recorder
+# component to its stop (the stack's stop, or a restart of the component).
+#
+#   topics              recorded in the session's rosbag2 (mcap)
+#   best_effort_topics  subscribed BEST_EFFORT: the publishers that the mission
+#                       logger already records that way (mission_logger_node
+#                       _DEFAULT_BEST_EFFORT_TOPICS)
+#   deep_queue_topics   subscribed RELIABLE with a deep queue: /tf carries every
+#                       broadcaster at ~110 Hz and overflows rosbag2's depth 10
+#                       (mission_logger_node _reliable_deep_qos)
+#   svo                 also record the ZED's own SVO2 (start_svo_rec): the
+#                       raw stereo pair at the grab resolution (HD720) plus the
+#                       camera IMU, re-playable through the wrapper offline
+#
+# Every name in best_effort_topics / deep_queue_topics must be in topics.
+# A topic that is not published is not an error: rosbag2 keeps looking for it.
+presets:
+  hydra:
+    description: >-
+      Manual driving data for Hydra: every odometry level (wheel dead reckoning,
+      local EKF, global EKF) with their inputs, TF, and the camera topics Hydra
+      reads (RGB, registered depth, both camera_info). The raw stereo is in the
+      SVO2.
+    svo: true
+    topics:
+      # Odometry, every level, and what each level is made of.
+      - /sensors/core                   # VESC state: ERPM, duty (dead reckoning input)
+      - /commands/servo/position        # steering command (dead reckoning yaw input)
+      - /sensors/imu/raw                # VESC IMU (local EKF input)
+      - /odom                           # dead reckoning, vesc_to_odom_node
+      - /odometry/filtered              # EKF 1, local (odom -> base_link)
+      - /slam/pose                      # slam_toolbox pose (global EKF input)
+      - /slam/pose_calibrated           # the same with covariance, what EKF 2 fuses
+      - /ekf_global/odometry/filtered   # EKF 2, global (map -> odom)
+      - /ackermann_drive                # what the mux sent to the car
+      - /tf
+      - /tf_static
+      # Camera: Hydra's contract (docs/analysis/_unsorted/2026-11-10_hydra-hil,
+      # section 1; with pose_source:=stack_tf Hydra takes the pose from TF).
+      - /camera/image_raw               # ZED rgb/color/rect/image, bgra8 640x360
+      - /camera/camera_info
+      - /zed2/zed_node/depth/depth_registered   # 32FC1 m, 640x360
+      - /zed2/zed_node/depth/camera_info
+    best_effort_topics:
+      - /odom
+      - /odometry/filtered
+      - /ekf_global/odometry/filtered
+    deep_queue_topics:
+      - /tf

@@ -4497,6 +4497,15 @@ lidar_front_wall_wall_extract_quality_gates:
 enable_comms:
   default: false
   description: "Auto-start the comms component (f1tenth_comms comms.launch.py: Wi-Fi coverage grids and the link to the base on /comms/*). Report only, nothing drives or stops on it. Launch argument of supervisor_bringup.launch.py and stack_bringup.launch.py."
+# The raw recorder (f1tenth_logger raw_recorder.launch.py, the `raw_recorder`
+# component): from stack start to stack stop, one rosbag2 of a preset's
+# topics plus the ZED's SVO2, under ~/f1tenth_archive/raw/<session>/. Off by
+# default: the hydra preset writes ~1.5 GB/min of bag and up to ~1.7 GB/min
+# of SVO. The teleop_hydra profile turns it on. supervisor_bringup.launch.py
+# only (stack_bringup.launch.py does not start it).
+enable_raw_recorder:
+  default: false
+  description: "Auto-start the raw_recorder component (f1tenth_logger raw_recorder.launch.py): one session per start, a rosbag2 (mcap) of a preset's topics (config/raw_recorder_presets.yaml) and the ZED's own SVO2 recording, under ~/f1tenth_archive/raw/. A restart of the component closes the session and opens a new one; it stops itself below raw_recorder_min_free_gb of free disk. Launch argument of supervisor_bringup.launch.py."
 
 # ============================================================
 # Planner-controller modes corridor_rrt and p2p_geometric (f1tenth_planners)

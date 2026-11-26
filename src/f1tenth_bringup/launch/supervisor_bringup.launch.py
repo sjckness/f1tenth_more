@@ -280,6 +280,12 @@ def generate_launch_description():
     enable_comms_la = DeclareLaunchArgument(
         'enable_comms', default_value=str(enable_comms_default).lower(),
         description=enable_comms_desc)
+    # f1tenth_logger raw_recorder: the same treatment, so a profile
+    # (teleop_hydra) starts the `raw_recorder` component with the stack.
+    enable_raw_recorder_default, enable_raw_recorder_desc = get_default('enable_raw_recorder')
+    enable_raw_recorder_la = DeclareLaunchArgument(
+        'enable_raw_recorder', default_value=str(enable_raw_recorder_default).lower(),
+        description=enable_raw_recorder_desc)
     # Which planner-controller drives (f1tenth_params/planner_modes.py): the
     # same treatment, the supervisor forwards it to 'navigation' and 'behavior'.
     planner_mode_default, planner_mode_desc = get_default('planner_controller_mode')
@@ -400,6 +406,7 @@ def generate_launch_description():
                 LaunchConfiguration('wall_tracker_impl'), value_type=str),
             'enable_intelligence': LaunchConfiguration('enable_intelligence'),
             'enable_comms': LaunchConfiguration('enable_comms'),
+            'enable_raw_recorder': LaunchConfiguration('enable_raw_recorder'),
             'planner_controller_mode': ParameterValue(
                 LaunchConfiguration('planner_controller_mode'), value_type=str),
             'components_config': LaunchConfiguration('components_config'),
@@ -471,6 +478,7 @@ def generate_launch_description():
         wall_tracker_impl_la,
         enable_intelligence_la,
         enable_comms_la,
+        enable_raw_recorder_la,
         planner_controller_mode_la,
         components_config_la,
         restart_timeout_la,
