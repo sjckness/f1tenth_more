@@ -23,15 +23,21 @@ Commit **all** pending project work and push it to the `LLM_analytics` branch
 2. [x] Inventory the tree; confirm D-B reversal justifies committing `analytics_runs/`.
 3. [x] `git fetch origin LLM_analytics` → no divergence, no rebase needed.
 4. [x] Stage `llm/test/commands.sample.txt` (84 files total).
-5. [ ] Offline validation: `pytest src/f1tenth_intelligence/llm/test/test_llm_analytics.py`
-       and `scripts/test_compare_reports.py` (no server, no hardware).
-6. [ ] Update `memory-bank/progress.md` (session-6 entry) **before** the commit so the
-       commit carries its own summary.
-7. [ ] One commit on `LLM_analytics`; message names the analytics tooling, the tracked
-       captures and the D-B reversal.
-8. [ ] `git push origin LLM_analytics`; verify `origin/LLM_analytics` advanced and the
-       tree is clean.
-9. [ ] Leave this file recording the pushed SHA.
+5. [x] Offline validation, ROS overlay sourced:
+       `test_llm_analytics.py` **91/91** green, `scripts/test_compare_reports.py` **8/8** green.
+       (Without `source install/setup.bash` two airlock tests fail: `f1tenth_behavior`
+       is not importable — environment, not a regression.)
+6. [x] `memory-bank/progress.md` session-6 entry written before the commit.
+7. [x] Commit **`3a374b06`** on `LLM_analytics` — 85 files, +40,932 / −106.
+8. [x] `git push origin LLM_analytics` → `19c63179..3a374b06`; local, `origin/LLM_analytics`
+       and `git ls-remote` all agree; `git status --porcelain` empty.
+9. [x] This file records the SHA.
+
+## Result
+**Done — 2026-12-01.** Pushed commit: `3a374b063f2e854c136318506f37aba2de6f00c9`
+(`feat(llm): track analytics captures, add thesis benchmark log and 50-command sweep`).
+`jazzy` (8 ahead) and `main` (424 behind) untouched.
+
 
 ## Constraints
 - Do **not** touch `jazzy` (8 commits ahead of its remote) or `main` (424 behind).
