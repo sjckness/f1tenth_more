@@ -18,3 +18,4 @@
 
 - 2026-11-28 — benchmarks.md added: append-only thesis experiment log (hardware, models, four phases, 11-run ledger, 50-command head-to-head, per-run findings) seeded from analytics_runs/; planner.md §8/§9 + 01-index.md cross-linked. Docs only.
 - 2026-11-28 — analytics_runs/ is tracked (D-B reversed): all 11 capture folders staged, system_prompt.txt written beside --events and hash-verified backfill into older runs, analytics_runs/_server/ still ignored; 8 new tests, 91/91 green. Staged, not committed.
+- 2026-12-01: Pushed all LLM analytics work to LLM_analytics branch (commit 3a374b06) -- analytics_runs/ captures now tracked, 50-command sweep input, benchmarks.md added.

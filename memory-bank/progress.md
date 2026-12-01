@@ -1,12 +1,10 @@
 # Progress Log
 
-- **2026-12-01 (session 6) — the whole analytics branch is committed and pushed:** one commit on
-  `LLM_analytics` carries session 5 — `analytics_runs/` tracked (11 captures, 75 files, 6.1 MB) under
-  the reversed D-B (`_server/` scratch still ignored), the 50-command `commands.sample.txt` sweep
-  input shipping beside its `2026-11-28-50prompts` captures, and `benchmarks.md` + `planner.md` /
-  `llm/README.md` / `llm/memory.md` / `01-index.md`; validated offline before the commit —
-  `test_llm_analytics.py` **91/91** and `scripts/test_compare_reports.py` **8/8** (the two airlock
-  tests fail only when the ROS overlay is not sourced: `f1tenth_behavior` unimportable).
+- **2026-12-01 (session 6) — session-5 analytics work committed and pushed to `LLM_analytics`:** commit
+  `3a374b06` (85 files, +40,932/−106) puts all 11 `analytics_runs/` captures in git (D-B reversed,
+  `_server/` still ignored), ships the 50-command sweep input beside its runs, and adds `benchmarks.md`
+  + planner/README/memory doc updates; validated 91/91 (`test_llm_analytics`) and 8/8
+  (`test_compare_reports`) with the ROS overlay sourced; pushed `19c63179..3a374b06`, tree clean.
 
 - **2026-11-28 (session 5) — `analytics_runs/` is tracked (D-B reversed) and every capture carries its
   prompt:** the package `.gitignore` now ignores only `analytics_runs/_server/`, so all 11 capture
@@ -80,20 +78,5 @@
   count + sha256) and the console, and treats a failed copy as a warning; 7 new tests →
   **83 passed**, `2026-11-18-20_first_attempt` retrofitted and verified against its
   `events.jsonl`, and the old "never copied into the run folder" rule purged from the docs.
-
-- **2026-11-18 — 20-command Italian sweep (`2026-11-18-20_first_attempt`):** ran
-  `llm_analytics --exec-file --airlock` over the operator's 20 commands (the file had been
-  pasted in fully commented out — `load_command_file` skips `#`, so it would have run 0
-  commands; enabled in place). 139 s, 0 failures / 0 retries, **20/20 JSON-valid**, airlock
-  **12 accepted / 8 rejected**; latency median 4.28 s, p95 7.96 s, the 52.9 s max is the
-  cold first request only; decode 8.2 tok/s (this build has **no GPU support**, so
-  `-ngl 999` is a no-op and both `llama_server_path`/`_cwd` needed overriding —
-  `/home/llm/...` does not exist on this host). Judged by hand against the prompt's own
-  rules: **9/20 plans were right**, 3 of the 12 accepts were **silently wrong** (wrong
-  guard, wrong class, dropped attribute + invented `thresh`) — the airlock is a safety net,
-  not an intent oracle. Filed **BUG-02** (`front_object` without `thresh`: the prompt
-  documents a default of 1.0 that exists in no layer) and one **BUG-01** recurrence;
-  `reverse` got its first live evidence (2/2); `go_to` class mapping 3/5. Capture kept
-  untracked (D-B) with a `NOTES.md` verdict table; `planner.md` §4/§6/§7/§8 updated.
 
 **Open items:** populate `03-decision-log.md` once a real design decision is made.
