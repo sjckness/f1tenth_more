@@ -1,0 +1,416 @@
+[INFO] [launch]: All log files can be found below /home/alex/.ros/log/2026-11-28-15-56-07-278159-alex-desktop-17249
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: [llm.launch] model='llama32_3b_instruct' (explicit) (/home/alex/projects/llm/models/Llama-3.2-3B-Instruct-Q5_K_M.gguf, port=8083) interrogation='planner' (llm_planner_node, not launched by this file -- run it by hand) -- server starting now.
+[INFO] [llama-server-1]: process started with pid [17255]
+[llama-server-1] warning: no usable GPU found, --gpu-layers option will be ignored
+[llama-server-1] warning: one possible reason is that llama.cpp was compiled without GPU support
+[llama-server-1] warning: consult docs/build.md for compilation instructions
+[llama-server-1] 0.00.002.777 I srv  llama_server: initializing ...
+[llama-server-1] 0.00.002.790 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[llama-server-1] 0.00.003.431 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[llama-server-1] 0.00.005.263 I srv    load_model: loading model '/home/alex/projects/llm/models/Llama-3.2-3B-Instruct-Q5_K_M.gguf'
+[llama-server-1] 0.02.143.095 I cmn          init: llama threadpool init, n_threads = 4
+[llama-server-1] 0.02.573.725 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[llama-server-1] 0.02.582.257 I srv  server_run_i: model loaded
+[llama-server-1] 0.02.582.265 I srv  server_on_li: listening on http://127.0.0.1:8083
+[llama-server-1] 0.04.208.126 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[llama-server-1] 0.04.208.289 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
+[llama-server-1] 0.40.701.532 I slot print_timing: id  0 | task 1 | prompt processing, n_tokens =   2048, progress = 0.78, t =  36.49 s / 56.12 tokens per second
+[llama-server-1] 0.57.223.250 I slot print_timing: id  0 | task 1 | prompt eval time =   49599.74 ms /  2631 tokens (   18.85 ms per token,    53.04 tokens per second)
+[llama-server-1] 0.57.223.256 I slot print_timing: id  0 | task 1 |        eval time =    3415.12 ms /    23 tokens (  155.23 ms per token,     6.44 tokens per second)
+[llama-server-1] 0.57.223.257 I slot print_timing: id  0 | task 1 |       total time =   53014.86 ms /  2654 tokens
+[llama-server-1] 0.57.223.260 I slot print_timing: id  0 | task 1 |    graphs reused =         22
+[llama-server-1] 0.57.223.261 I slot print_timing: id  0 | task 1 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 0.57.223.872 I slot      release: id  0 | task 1 | stop processing: n_tokens = 2653, truncated = 0
+[llama-server-1] 0.57.243.410 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.995 (> 0.100 thold), f_keep = 0.985
+[llama-server-1] 0.57.243.556 I slot launch_slot_: id  0 | task 131 | processing task, is_child = 0
+[llama-server-1] 1.03.102.417 I slot print_timing: id  0 | task 131 | prompt eval time =    1114.33 ms /    12 tokens (   92.86 ms per token,    10.77 tokens per second)
+[llama-server-1] 1.03.102.422 I slot print_timing: id  0 | task 131 |        eval time =    4744.42 ms /    31 tokens (  158.15 ms per token,     6.32 tokens per second)
+[llama-server-1] 1.03.102.423 I slot print_timing: id  0 | task 131 |       total time =    5858.75 ms /    43 tokens
+[llama-server-1] 1.03.102.423 I slot print_timing: id  0 | task 131 |    graphs reused =         51
+[llama-server-1] 1.03.102.424 I slot print_timing: id  0 | task 131 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.03.102.855 I slot      release: id  0 | task 131 | stop processing: n_tokens = 2656, truncated = 0
+[llama-server-1] 1.03.113.316 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.992 (> 0.100 thold), f_keep = 0.984
+[llama-server-1] 1.03.113.458 I slot launch_slot_: id  0 | task 175 | processing task, is_child = 0
+[llama-server-1] 1.08.528.469 I slot print_timing: id  0 | task 175 | prompt eval time =    1782.15 ms /    20 tokens (   89.11 ms per token,    11.22 tokens per second)
+[llama-server-1] 1.08.528.474 I slot print_timing: id  0 | task 175 |        eval time =    3632.74 ms /    23 tokens (  165.12 ms per token,     6.06 tokens per second)
+[llama-server-1] 1.08.528.475 I slot print_timing: id  0 | task 175 |       total time =    5414.89 ms /    43 tokens
+[llama-server-1] 1.08.528.476 I slot print_timing: id  0 | task 175 |    graphs reused =         72
+[llama-server-1] 1.08.528.476 I slot print_timing: id  0 | task 175 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.08.528.992 I slot      release: id  0 | task 175 | stop processing: n_tokens = 2656, truncated = 0
+[llama-server-1] 1.08.539.348 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.984
+[llama-server-1] 1.08.539.493 I slot launch_slot_: id  0 | task 209 | processing task, is_child = 0
+[llama-server-1] 1.13.721.387 I slot print_timing: id  0 | task 209 | prompt eval time =    1740.45 ms /    19 tokens (   91.60 ms per token,    10.92 tokens per second)
+[llama-server-1] 1.13.721.392 I slot print_timing: id  0 | task 209 |        eval time =    3441.35 ms /    23 tokens (  156.43 ms per token,     6.39 tokens per second)
+[llama-server-1] 1.13.721.393 I slot print_timing: id  0 | task 209 |       total time =    5181.80 ms /    42 tokens
+[llama-server-1] 1.13.721.394 I slot print_timing: id  0 | task 209 |    graphs reused =         93
+[llama-server-1] 1.13.721.394 I slot print_timing: id  0 | task 209 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.13.721.611 I slot      release: id  0 | task 209 | stop processing: n_tokens = 2655, truncated = 0
+[llama-server-1] 1.13.732.133 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.994 (> 0.100 thold), f_keep = 0.985
+[llama-server-1] 1.13.732.283 I slot launch_slot_: id  0 | task 244 | processing task, is_child = 0
+[llama-server-1] 1.19.991.008 I slot print_timing: id  0 | task 244 | prompt eval time =    1589.26 ms /    17 tokens (   93.49 ms per token,    10.70 tokens per second)
+[llama-server-1] 1.19.991.014 I slot print_timing: id  0 | task 244 |        eval time =    4669.39 ms /    31 tokens (  155.65 ms per token,     6.42 tokens per second)
+[llama-server-1] 1.19.991.015 I slot print_timing: id  0 | task 244 |       total time =    6258.64 ms /    48 tokens
+[llama-server-1] 1.19.991.016 I slot print_timing: id  0 | task 244 |    graphs reused =        122
+[llama-server-1] 1.19.991.016 I slot print_timing: id  0 | task 244 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.19.991.527 I slot      release: id  0 | task 244 | stop processing: n_tokens = 2661, truncated = 0
+[llama-server-1] 1.20.001.824 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.982
+[llama-server-1] 1.20.001.937 I slot launch_slot_: id  0 | task 288 | processing task, is_child = 0
+[llama-server-1] 1.25.437.399 I slot print_timing: id  0 | task 288 | prompt eval time =    1684.68 ms /    19 tokens (   88.67 ms per token,    11.28 tokens per second)
+[llama-server-1] 1.25.437.404 I slot print_timing: id  0 | task 288 |        eval time =    3750.70 ms /    25 tokens (  156.28 ms per token,     6.40 tokens per second)
+[llama-server-1] 1.25.437.405 I slot print_timing: id  0 | task 288 |       total time =    5435.38 ms /    44 tokens
+[llama-server-1] 1.25.437.406 I slot print_timing: id  0 | task 288 |    graphs reused =        145
+[llama-server-1] 1.25.437.407 I slot print_timing: id  0 | task 288 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.25.437.916 I slot      release: id  0 | task 288 | stop processing: n_tokens = 2657, truncated = 0
+[llama-server-1] 1.25.448.215 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.984
+[llama-server-1] 1.25.448.327 I slot launch_slot_: id  0 | task 325 | processing task, is_child = 0
+[llama-server-1] 1.32.996.350 I slot print_timing: id  0 | task 325 | prompt eval time =    1629.89 ms /    18 tokens (   90.55 ms per token,    11.04 tokens per second)
+[llama-server-1] 1.32.996.355 I slot print_timing: id  0 | task 325 |        eval time =    5918.05 ms /    39 tokens (  155.74 ms per token,     6.42 tokens per second)
+[llama-server-1] 1.32.996.356 I slot print_timing: id  0 | task 325 |       total time =    7547.94 ms /    57 tokens
+[llama-server-1] 1.32.996.357 I slot print_timing: id  0 | task 325 |    graphs reused =        182
+[llama-server-1] 1.32.996.357 I slot print_timing: id  0 | task 325 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.32.996.825 I slot      release: id  0 | task 325 | stop processing: n_tokens = 2670, truncated = 0
+[llama-server-1] 1.33.007.138 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.979
+[llama-server-1] 1.33.007.251 I slot launch_slot_: id  0 | task 380 | processing task, is_child = 0
+[llama-server-1] 1.38.142.736 I slot print_timing: id  0 | task 380 | prompt eval time =    1717.32 ms /    19 tokens (   90.39 ms per token,    11.06 tokens per second)
+[llama-server-1] 1.38.142.771 I slot print_timing: id  0 | task 380 |        eval time =    3418.07 ms /    23 tokens (  155.37 ms per token,     6.44 tokens per second)
+[llama-server-1] 1.38.142.789 I slot print_timing: id  0 | task 380 |       total time =    5135.39 ms /    42 tokens
+[llama-server-1] 1.38.142.804 I slot print_timing: id  0 | task 380 |    graphs reused =        203
+[llama-server-1] 1.38.142.819 I slot print_timing: id  0 | task 380 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.38.143.290 I slot      release: id  0 | task 380 | stop processing: n_tokens = 2655, truncated = 0
+[llama-server-1] 1.38.153.576 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.994 (> 0.100 thold), f_keep = 0.985
+[llama-server-1] 1.38.153.761 I slot launch_slot_: id  0 | task 414 | processing task, is_child = 0
+[llama-server-1] 1.44.437.446 I slot print_timing: id  0 | task 414 | prompt eval time =    1593.46 ms /    17 tokens (   93.73 ms per token,    10.67 tokens per second)
+[llama-server-1] 1.44.437.485 I slot print_timing: id  0 | task 414 |        eval time =    4690.13 ms /    31 tokens (  156.34 ms per token,     6.40 tokens per second)
+[llama-server-1] 1.44.437.502 I slot print_timing: id  0 | task 414 |       total time =    6283.59 ms /    48 tokens
+[llama-server-1] 1.44.437.518 I slot print_timing: id  0 | task 414 |    graphs reused =        232
+[llama-server-1] 1.44.437.533 I slot print_timing: id  0 | task 414 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.44.437.776 I slot      release: id  0 | task 414 | stop processing: n_tokens = 2661, truncated = 0
+[llama-server-1] 1.44.448.147 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.991 (> 0.100 thold), f_keep = 0.982
+[llama-server-1] 1.44.448.284 I slot launch_slot_: id  0 | task 459 | processing task, is_child = 0
+[llama-server-1] 1.51.421.291 I slot print_timing: id  0 | task 459 | prompt eval time =    1962.28 ms /    23 tokens (   85.32 ms per token,    11.72 tokens per second)
+[llama-server-1] 1.51.421.325 I slot print_timing: id  0 | task 459 |        eval time =    5010.64 ms /    33 tokens (  156.58 ms per token,     6.39 tokens per second)
+[llama-server-1] 1.51.421.342 I slot print_timing: id  0 | task 459 |       total time =    6972.91 ms /    56 tokens
+[llama-server-1] 1.51.421.357 I slot print_timing: id  0 | task 459 |    graphs reused =        263
+[llama-server-1] 1.51.421.372 I slot print_timing: id  0 | task 459 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.51.421.567 I slot      release: id  0 | task 459 | stop processing: n_tokens = 2669, truncated = 0
+[llama-server-1] 1.51.432.066 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.979
+[llama-server-1] 1.51.432.237 I slot launch_slot_: id  0 | task 507 | processing task, is_child = 0
+[llama-server-1] 1.56.812.887 I slot print_timing: id  0 | task 507 | prompt eval time =    1631.03 ms /    18 tokens (   90.61 ms per token,    11.04 tokens per second)
+[llama-server-1] 1.56.812.923 I slot print_timing: id  0 | task 507 |        eval time =    3749.52 ms /    25 tokens (  156.23 ms per token,     6.40 tokens per second)
+[llama-server-1] 1.56.812.940 I slot print_timing: id  0 | task 507 |       total time =    5380.55 ms /    43 tokens
+[llama-server-1] 1.56.812.956 I slot print_timing: id  0 | task 507 |    graphs reused =        286
+[llama-server-1] 1.56.812.971 I slot print_timing: id  0 | task 507 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.56.813.452 I slot      release: id  0 | task 507 | stop processing: n_tokens = 2656, truncated = 0
+[llama-server-1] 1.56.824.084 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.990 (> 0.100 thold), f_keep = 0.984
+[llama-server-1] 1.56.824.226 I slot launch_slot_: id  0 | task 543 | processing task, is_child = 0
+[llama-server-1] 2.04.941.994 I slot print_timing: id  0 | task 543 | prompt eval time =    2158.55 ms /    27 tokens (   79.95 ms per token,    12.51 tokens per second)
+[llama-server-1] 2.04.942.032 I slot print_timing: id  0 | task 543 |        eval time =    5959.13 ms /    39 tokens (  156.82 ms per token,     6.38 tokens per second)
+[llama-server-1] 2.04.942.049 I slot print_timing: id  0 | task 543 |       total time =    8117.67 ms /    66 tokens
+[llama-server-1] 2.04.942.065 I slot print_timing: id  0 | task 543 |    graphs reused =        323
+[llama-server-1] 2.04.942.079 I slot print_timing: id  0 | task 543 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 2.04.942.589 I slot      release: id  0 | task 543 | stop processing: n_tokens = 2679, truncated = 0
+[llama-server-1] 2.04.952.899 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.988 (> 0.100 thold), f_keep = 0.976
+[llama-server-1] 2.04.953.074 I slot launch_slot_: id  0 | task 600 | processing task, is_child = 0
+[llama-server-1] 2.14.611.549 I slot print_timing: id  0 | task 600 | prompt eval time =    2498.63 ms /    32 tokens (   78.08 ms per token,    12.81 tokens per second)
+[llama-server-1] 2.14.611.585 I slot print_timing: id  0 | task 600 |        eval time =    7159.74 ms /    47 tokens (  155.65 ms per token,     6.42 tokens per second)
+[llama-server-1] 2.14.611.588 I slot print_timing: id  0 | task 600 |       total time =    9658.38 ms /    79 tokens
+[llama-server-1] 2.14.611.589 I slot print_timing: id  0 | task 600 |    graphs reused =        368
+[llama-server-1] 2.14.611.589 I slot print_timing: id  0 | task 600 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 2.14.612.115 I slot      release: id  0 | task 600 | stop processing: n_tokens = 2692, truncated = 0
+[llama-server-1] 2.14.622.869 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.988 (> 0.100 thold), f_keep = 0.971
+[llama-server-1] 2.14.623.057 I slot launch_slot_: id  0 | task 667 | processing task, is_child = 0
+[llama-server-1] 2.25.477.157 I slot print_timing: id  0 | task 667 | prompt eval time =    2493.15 ms /    32 tokens (   77.91 ms per token,    12.84 tokens per second)
+[llama-server-1] 2.25.477.194 I slot print_timing: id  0 | task 667 |        eval time =    8360.86 ms /    55 tokens (  154.83 ms per token,     6.46 tokens per second)
+[llama-server-1] 2.25.477.211 I slot print_timing: id  0 | task 667 |       total time =   10854.00 ms /    87 tokens
+[llama-server-1] 2.25.477.227 I slot print_timing: id  0 | task 667 |    graphs reused =        421
+[llama-server-1] 2.25.477.242 I slot print_timing: id  0 | task 667 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 2.25.477.433 I slot      release: id  0 | task 667 | stop processing: n_tokens = 2700, truncated = 0
+[llama-server-1] 2.25.488.132 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.987 (> 0.100 thold), f_keep = 0.968
+[llama-server-1] 2.25.488.270 I slot launch_slot_: id  0 | task 744 | processing task, is_child = 0
+[llama-server-1] 2.36.458.489 I slot print_timing: id  0 | task 744 | prompt eval time =    2837.28 ms /    34 tokens (   83.45 ms per token,    11.98 tokens per second)
+[llama-server-1] 2.36.458.526 I slot print_timing: id  0 | task 744 |        eval time =    8132.85 ms /    53 tokens (  156.40 ms per token,     6.39 tokens per second)
+[llama-server-1] 2.36.458.543 I slot print_timing: id  0 | task 744 |       total time =   10970.12 ms /    87 tokens
+[llama-server-1] 2.36.458.559 I slot print_timing: id  0 | task 744 |    graphs reused =        472
+[llama-server-1] 2.36.458.574 I slot print_timing: id  0 | task 744 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 2.36.459.069 I slot      release: id  0 | task 744 | stop processing: n_tokens = 2700, truncated = 0
+[llama-server-1] 2.36.469.554 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.989 (> 0.100 thold), f_keep = 0.968
+[llama-server-1] 2.36.469.741 I slot launch_slot_: id  0 | task 820 | processing task, is_child = 0
+[llama-server-1] 2.43.719.601 I slot print_timing: id  0 | task 820 | prompt eval time =    2261.24 ms /    28 tokens (   80.76 ms per token,    12.38 tokens per second)
+[llama-server-1] 2.43.719.638 I slot print_timing: id  0 | task 820 |        eval time =    4988.52 ms /    33 tokens (  155.89 ms per token,     6.41 tokens per second)
+[llama-server-1] 2.43.719.641 I slot print_timing: id  0 | task 820 |       total time =    7249.76 ms /    61 tokens
+[llama-server-1] 2.43.719.642 I slot print_timing: id  0 | task 820 |    graphs reused =        503
+[llama-server-1] 2.43.719.642 I slot print_timing: id  0 | task 820 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 2.43.720.162 I slot      release: id  0 | task 820 | stop processing: n_tokens = 2674, truncated = 0
+[llama-server-1] 2.43.730.604 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.988 (> 0.100 thold), f_keep = 0.978
+[llama-server-1] 2.43.730.809 I slot launch_slot_: id  0 | task 869 | processing task, is_child = 0
+[llama-server-1] 2.53.039.536 I slot print_timing: id  0 | task 869 | prompt eval time =    2461.79 ms /    32 tokens (   76.93 ms per token,    13.00 tokens per second)
+[llama-server-1] 2.53.039.574 I slot print_timing: id  0 | task 869 |        eval time =    6846.85 ms /    45 tokens (  155.61 ms per token,     6.43 tokens per second)
+[llama-server-1] 2.53.039.591 I slot print_timing: id  0 | task 869 |       total time =    9308.63 ms /    77 tokens
+[llama-server-1] 2.53.039.607 I slot print_timing: id  0 | task 869 |    graphs reused =        546
+[llama-server-1] 2.53.039.621 I slot print_timing: id  0 | task 869 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 2.53.039.839 I slot      release: id  0 | task 869 | stop processing: n_tokens = 2690, truncated = 0
+[llama-server-1] 2.53.050.561 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.988 (> 0.100 thold), f_keep = 0.972
+[llama-server-1] 2.53.050.758 I slot launch_slot_: id  0 | task 933 | processing task, is_child = 0
+[llama-server-1] 3.02.681.438 I slot print_timing: id  0 | task 933 | prompt eval time =    2431.78 ms /    31 tokens (   78.44 ms per token,    12.75 tokens per second)
+[llama-server-1] 3.02.681.477 I slot print_timing: id  0 | task 933 |        eval time =    7198.81 ms /    47 tokens (  156.50 ms per token,     6.39 tokens per second)
+[llama-server-1] 3.02.681.495 I slot print_timing: id  0 | task 933 |       total time =    9630.59 ms /    78 tokens
+[llama-server-1] 3.02.681.511 I slot print_timing: id  0 | task 933 |    graphs reused =        591
+[llama-server-1] 3.02.681.526 I slot print_timing: id  0 | task 933 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 3.02.681.729 I slot      release: id  0 | task 933 | stop processing: n_tokens = 2691, truncated = 0
+[llama-server-1] 3.02.692.436 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.988 (> 0.100 thold), f_keep = 0.971
+[llama-server-1] 3.02.692.576 I slot launch_slot_: id  0 | task 1000 | processing task, is_child = 0
+[llama-server-1] 3.12.572.413 I slot print_timing: id  0 | task 1000 | prompt eval time =    2756.14 ms /    33 tokens (   83.52 ms per token,    11.97 tokens per second)
+[llama-server-1] 3.12.572.422 I slot print_timing: id  0 | task 1000 |        eval time =    7123.57 ms /    47 tokens (  154.86 ms per token,     6.46 tokens per second)
+[llama-server-1] 3.12.572.423 I slot print_timing: id  0 | task 1000 |       total time =    9879.70 ms /    80 tokens
+[llama-server-1] 3.12.572.424 I slot print_timing: id  0 | task 1000 |    graphs reused =        636
+[llama-server-1] 3.12.572.424 I slot print_timing: id  0 | task 1000 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 3.12.572.591 I slot      release: id  0 | task 1000 | stop processing: n_tokens = 2693, truncated = 0
+[llama-server-1] 3.12.583.354 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.986 (> 0.100 thold), f_keep = 0.971
+[llama-server-1] 3.12.583.495 I slot launch_slot_: id  0 | task 1068 | processing task, is_child = 0
+[llama-server-1] 3.25.264.848 I slot print_timing: id  0 | task 1068 | prompt eval time =    3028.18 ms /    37 tokens (   81.84 ms per token,    12.22 tokens per second)
+[llama-server-1] 3.25.264.885 I slot print_timing: id  0 | task 1068 |        eval time =    9653.08 ms /    63 tokens (  155.69 ms per token,     6.42 tokens per second)
+[llama-server-1] 3.25.264.902 I slot print_timing: id  0 | task 1068 |       total time =   12681.26 ms /   100 tokens
+[llama-server-1] 3.25.264.919 I slot print_timing: id  0 | task 1068 |    graphs reused =        697
+[llama-server-1] 3.25.264.934 I slot print_timing: id  0 | task 1068 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 3.25.265.385 I slot      release: id  0 | task 1068 | stop processing: n_tokens = 2713, truncated = 0
+[llama-server-1] 3.25.276.106 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.994 (> 0.100 thold), f_keep = 0.964
+[llama-server-1] 3.25.276.247 I slot launch_slot_: id  0 | task 1157 | processing task, is_child = 0
+[llama-server-1] 3.30.137.517 I slot print_timing: id  0 | task 1157 | prompt eval time =    1293.01 ms /    15 tokens (   86.20 ms per token,    11.60 tokens per second)
+[llama-server-1] 3.30.137.554 I slot print_timing: id  0 | task 1157 |        eval time =    3568.16 ms /    24 tokens (  155.14 ms per token,     6.45 tokens per second)
+[llama-server-1] 3.30.137.557 I slot print_timing: id  0 | task 1157 |       total time =    4861.18 ms /    39 tokens
+[llama-server-1] 3.30.137.558 I slot print_timing: id  0 | task 1157 |    graphs reused =        719
+[llama-server-1] 3.30.137.559 I slot print_timing: id  0 | task 1157 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 3.30.138.025 I slot      release: id  0 | task 1157 | stop processing: n_tokens = 2654, truncated = 0
+[llama-server-1] 3.30.149.108 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.991 (> 0.100 thold), f_keep = 0.985
+[llama-server-1] 3.30.149.288 I slot launch_slot_: id  0 | task 1192 | processing task, is_child = 0
+[llama-server-1] 3.35.705.488 I slot print_timing: id  0 | task 1192 | prompt eval time =    1978.07 ms /    23 tokens (   86.00 ms per token,    11.63 tokens per second)
+[llama-server-1] 3.35.705.527 I slot print_timing: id  0 | task 1192 |        eval time =    3578.03 ms /    24 tokens (  155.57 ms per token,     6.43 tokens per second)
+[llama-server-1] 3.35.705.544 I slot print_timing: id  0 | task 1192 |       total time =    5556.10 ms /    47 tokens
+[llama-server-1] 3.35.705.559 I slot print_timing: id  0 | task 1192 |    graphs reused =        741
+[llama-server-1] 3.35.705.574 I slot print_timing: id  0 | task 1192 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 3.35.705.801 I slot      release: id  0 | task 1192 | stop processing: n_tokens = 2660, truncated = 0
+[llama-server-1] 3.35.716.416 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.990 (> 0.100 thold), f_keep = 0.983
+[llama-server-1] 3.35.716.560 I slot launch_slot_: id  0 | task 1228 | processing task, is_child = 0
+[llama-server-1] 3.42.843.488 I slot print_timing: id  0 | task 1228 | prompt eval time =    2140.30 ms /    26 tokens (   82.32 ms per token,    12.15 tokens per second)
+[llama-server-1] 3.42.843.525 I slot print_timing: id  0 | task 1228 |        eval time =    4986.51 ms /    33 tokens (  155.83 ms per token,     6.42 tokens per second)
+[llama-server-1] 3.42.843.542 I slot print_timing: id  0 | task 1228 |       total time =    7126.81 ms /    59 tokens
+[llama-server-1] 3.42.843.558 I slot print_timing: id  0 | task 1228 |    graphs reused =        772
+[llama-server-1] 3.42.843.573 I slot print_timing: id  0 | task 1228 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 3.42.844.096 I slot      release: id  0 | task 1228 | stop processing: n_tokens = 2672, truncated = 0
+[llama-server-1] 3.42.854.367 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.988 (> 0.100 thold), f_keep = 0.978
+[llama-server-1] 3.42.854.510 I slot launch_slot_: id  0 | task 1276 | processing task, is_child = 0
+[llama-server-1] 3.50.109.347 I slot print_timing: id  0 | task 1276 | prompt eval time =    2408.09 ms /    31 tokens (   77.68 ms per token,    12.87 tokens per second)
+[llama-server-1] 3.50.109.353 I slot print_timing: id  0 | task 1276 |        eval time =    4846.64 ms /    32 tokens (  156.34 ms per token,     6.40 tokens per second)
+[llama-server-1] 3.50.109.354 I slot print_timing: id  0 | task 1276 |       total time =    7254.72 ms /    63 tokens
+[llama-server-1] 3.50.109.355 I slot print_timing: id  0 | task 1276 |    graphs reused =        802
+[llama-server-1] 3.50.109.355 I slot print_timing: id  0 | task 1276 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 3.50.109.577 I slot      release: id  0 | task 1276 | stop processing: n_tokens = 2676, truncated = 0
+[llama-server-1] 3.50.120.218 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.991 (> 0.100 thold), f_keep = 0.977
+[llama-server-1] 3.50.120.385 I slot launch_slot_: id  0 | task 1324 | processing task, is_child = 0
+[llama-server-1] 3.57.298.354 I slot print_timing: id  0 | task 1324 | prompt eval time =    2064.07 ms /    25 tokens (   82.56 ms per token,    12.11 tokens per second)
+[llama-server-1] 3.57.298.359 I slot print_timing: id  0 | task 1324 |        eval time =    5113.81 ms /    34 tokens (  154.96 ms per token,     6.45 tokens per second)
+[llama-server-1] 3.57.298.360 I slot print_timing: id  0 | task 1324 |       total time =    7177.87 ms /    59 tokens
+[llama-server-1] 3.57.298.361 I slot print_timing: id  0 | task 1324 |    graphs reused =        834
+[llama-server-1] 3.57.298.362 I slot print_timing: id  0 | task 1324 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 3.57.298.608 I slot      release: id  0 | task 1324 | stop processing: n_tokens = 2672, truncated = 0
+[llama-server-1] 3.57.475.552 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.990 (> 0.100 thold), f_keep = 0.978
+[llama-server-1] 3.57.475.762 I slot launch_slot_: id  0 | task 1373 | processing task, is_child = 0
+[llama-server-1] 4.05.593.786 I slot print_timing: id  0 | task 1373 | prompt eval time =    2141.24 ms /    26 tokens (   82.36 ms per token,    12.14 tokens per second)
+[llama-server-1] 4.05.593.792 I slot print_timing: id  0 | task 1373 |        eval time =    5976.71 ms /    39 tokens (  157.28 ms per token,     6.36 tokens per second)
+[llama-server-1] 4.05.593.793 I slot print_timing: id  0 | task 1373 |       total time =    8117.94 ms /    65 tokens
+[llama-server-1] 4.05.593.794 I slot print_timing: id  0 | task 1373 |    graphs reused =        871
+[llama-server-1] 4.05.593.794 I slot print_timing: id  0 | task 1373 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 4.05.593.973 I slot      release: id  0 | task 1373 | stop processing: n_tokens = 2678, truncated = 0
+[llama-server-1] 4.05.604.741 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.989 (> 0.100 thold), f_keep = 0.976
+[llama-server-1] 4.05.604.890 I slot launch_slot_: id  0 | task 1430 | processing task, is_child = 0
+[llama-server-1] 4.12.559.401 I slot print_timing: id  0 | task 1430 | prompt eval time =    2276.81 ms /    29 tokens (   78.51 ms per token,    12.74 tokens per second)
+[llama-server-1] 4.12.559.406 I slot print_timing: id  0 | task 1430 |        eval time =    4677.59 ms /    31 tokens (  155.92 ms per token,     6.41 tokens per second)
+[llama-server-1] 4.12.559.407 I slot print_timing: id  0 | task 1430 |       total time =    6954.40 ms /    60 tokens
+[llama-server-1] 4.12.559.408 I slot print_timing: id  0 | task 1430 |    graphs reused =        900
+[llama-server-1] 4.12.559.408 I slot print_timing: id  0 | task 1430 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 4.12.559.926 I slot      release: id  0 | task 1430 | stop processing: n_tokens = 2673, truncated = 0
+[llama-server-1] 4.12.570.358 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.991 (> 0.100 thold), f_keep = 0.978
+[llama-server-1] 4.12.570.495 I slot launch_slot_: id  0 | task 1475 | processing task, is_child = 0
+[llama-server-1] 4.19.733.444 I slot print_timing: id  0 | task 1475 | prompt eval time =    2021.21 ms /    24 tokens (   84.22 ms per token,    11.87 tokens per second)
+[llama-server-1] 4.19.733.450 I slot print_timing: id  0 | task 1475 |        eval time =    5141.64 ms /    34 tokens (  155.81 ms per token,     6.42 tokens per second)
+[llama-server-1] 4.19.733.451 I slot print_timing: id  0 | task 1475 |       total time =    7162.85 ms /    58 tokens
+[llama-server-1] 4.19.733.452 I slot print_timing: id  0 | task 1475 |    graphs reused =        932
+[llama-server-1] 4.19.733.452 I slot print_timing: id  0 | task 1475 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 4.19.733.658 I slot      release: id  0 | task 1475 | stop processing: n_tokens = 2671, truncated = 0
+[llama-server-1] 4.19.744.333 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.994 (> 0.100 thold), f_keep = 0.979
+[llama-server-1] 4.19.744.476 I slot launch_slot_: id  0 | task 1525 | processing task, is_child = 0
+[llama-server-1] 4.24.468.479 I slot print_timing: id  0 | task 1525 | prompt eval time =    1278.21 ms /    15 tokens (   85.21 ms per token,    11.74 tokens per second)
+[llama-server-1] 4.24.468.484 I slot print_timing: id  0 | task 1525 |        eval time =    3445.67 ms /    23 tokens (  156.62 ms per token,     6.38 tokens per second)
+[llama-server-1] 4.24.468.485 I slot print_timing: id  0 | task 1525 |       total time =    4723.88 ms /    38 tokens
+[llama-server-1] 4.24.468.486 I slot print_timing: id  0 | task 1525 |    graphs reused =        953
+[llama-server-1] 4.24.468.486 I slot print_timing: id  0 | task 1525 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 4.24.468.676 I slot      release: id  0 | task 1525 | stop processing: n_tokens = 2651, truncated = 0
+[llama-server-1] 4.24.479.241 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.986
+[llama-server-1] 4.24.479.375 I slot launch_slot_: id  0 | task 1558 | processing task, is_child = 0
+[llama-server-1] 4.30.854.394 I slot print_timing: id  0 | task 1558 | prompt eval time =    1697.28 ms /    19 tokens (   89.33 ms per token,    11.19 tokens per second)
+[llama-server-1] 4.30.854.400 I slot print_timing: id  0 | task 1558 |        eval time =    4677.66 ms /    31 tokens (  155.92 ms per token,     6.41 tokens per second)
+[llama-server-1] 4.30.854.401 I slot print_timing: id  0 | task 1558 |       total time =    6374.94 ms /    50 tokens
+[llama-server-1] 4.30.854.402 I slot print_timing: id  0 | task 1558 |    graphs reused =        982
+[llama-server-1] 4.30.854.402 I slot print_timing: id  0 | task 1558 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 4.30.854.620 I slot      release: id  0 | task 1558 | stop processing: n_tokens = 2663, truncated = 0
+[llama-server-1] 4.30.865.057 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.994 (> 0.100 thold), f_keep = 0.982
+[llama-server-1] 4.30.865.200 I slot launch_slot_: id  0 | task 1603 | processing task, is_child = 0
+[llama-server-1] 4.35.887.324 I slot print_timing: id  0 | task 1603 | prompt eval time =    1576.81 ms /    17 tokens (   92.75 ms per token,    10.78 tokens per second)
+[llama-server-1] 4.35.887.331 I slot print_timing: id  0 | task 1603 |        eval time =    3445.21 ms /    23 tokens (  156.60 ms per token,     6.39 tokens per second)
+[llama-server-1] 4.35.887.331 I slot print_timing: id  0 | task 1603 |       total time =    5022.02 ms /    40 tokens
+[llama-server-1] 4.35.887.332 I slot print_timing: id  0 | task 1603 |    graphs reused =       1003
+[llama-server-1] 4.35.887.333 I slot print_timing: id  0 | task 1603 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 4.35.887.836 I slot      release: id  0 | task 1603 | stop processing: n_tokens = 2653, truncated = 0
+[llama-server-1] 4.35.898.357 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.991 (> 0.100 thold), f_keep = 0.985
+[llama-server-1] 4.35.898.502 I slot launch_slot_: id  0 | task 1637 | processing task, is_child = 0
+[llama-server-1] 4.43.034.428 I slot print_timing: id  0 | task 1637 | prompt eval time =    2083.67 ms /    25 tokens (   83.35 ms per token,    12.00 tokens per second)
+[llama-server-1] 4.43.034.434 I slot print_timing: id  0 | task 1637 |        eval time =    5052.17 ms /    33 tokens (  157.88 ms per token,     6.33 tokens per second)
+[llama-server-1] 4.43.034.435 I slot print_timing: id  0 | task 1637 |       total time =    7135.84 ms /    58 tokens
+[llama-server-1] 4.43.034.436 I slot print_timing: id  0 | task 1637 |    graphs reused =       1034
+[llama-server-1] 4.43.034.436 I slot print_timing: id  0 | task 1637 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 4.43.034.672 I slot      release: id  0 | task 1637 | stop processing: n_tokens = 2671, truncated = 0
+[llama-server-1] 4.43.045.239 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.987 (> 0.100 thold), f_keep = 0.979
+[llama-server-1] 4.43.045.421 I slot launch_slot_: id  0 | task 1685 | processing task, is_child = 0
+[llama-server-1] 4.52.735.170 I slot print_timing: id  0 | task 1685 | prompt eval time =    2841.33 ms /    34 tokens (   83.57 ms per token,    11.97 tokens per second)
+[llama-server-1] 4.52.735.175 I slot print_timing: id  0 | task 1685 |        eval time =    6848.32 ms /    45 tokens (  155.64 ms per token,     6.42 tokens per second)
+[llama-server-1] 4.52.735.176 I slot print_timing: id  0 | task 1685 |       total time =    9689.65 ms /    79 tokens
+[llama-server-1] 4.52.735.177 I slot print_timing: id  0 | task 1685 |    graphs reused =       1077
+[llama-server-1] 4.52.735.178 I slot print_timing: id  0 | task 1685 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 4.52.735.689 I slot      release: id  0 | task 1685 | stop processing: n_tokens = 2692, truncated = 0
+[llama-server-1] 4.52.746.260 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.990 (> 0.100 thold), f_keep = 0.971
+[llama-server-1] 4.52.746.383 I slot launch_slot_: id  0 | task 1750 | processing task, is_child = 0
+[llama-server-1] 5.01.789.349 I slot print_timing: id  0 | task 1750 | prompt eval time =    2191.35 ms /    27 tokens (   81.16 ms per token,    12.32 tokens per second)
+[llama-server-1] 5.01.789.356 I slot print_timing: id  0 | task 1750 |        eval time =    6851.54 ms /    45 tokens (  155.72 ms per token,     6.42 tokens per second)
+[llama-server-1] 5.01.789.357 I slot print_timing: id  0 | task 1750 |       total time =    9042.89 ms /    72 tokens
+[llama-server-1] 5.01.789.358 I slot print_timing: id  0 | task 1750 |    graphs reused =       1120
+[llama-server-1] 5.01.789.358 I slot print_timing: id  0 | task 1750 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.01.789.560 I slot      release: id  0 | task 1750 | stop processing: n_tokens = 2685, truncated = 0
+[llama-server-1] 5.01.800.306 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.996 (> 0.100 thold), f_keep = 0.974
+[llama-server-1] 5.01.800.463 I slot launch_slot_: id  0 | task 1814 | processing task, is_child = 0
+[llama-server-1] 5.04.970.068 I slot print_timing: id  0 | task 1814 | prompt eval time =     981.91 ms /    10 tokens (   98.19 ms per token,    10.18 tokens per second)
+[llama-server-1] 5.04.970.074 I slot print_timing: id  0 | task 1814 |        eval time =    2187.59 ms /    15 tokens (  156.26 ms per token,     6.40 tokens per second)
+[llama-server-1] 5.04.970.075 I slot print_timing: id  0 | task 1814 |       total time =    3169.50 ms /    25 tokens
+[llama-server-1] 5.04.970.076 I slot print_timing: id  0 | task 1814 |    graphs reused =       1133
+[llama-server-1] 5.04.970.076 I slot print_timing: id  0 | task 1814 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.04.970.577 I slot      release: id  0 | task 1814 | stop processing: n_tokens = 2638, truncated = 0
+[llama-server-1] 5.04.980.938 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.992 (> 0.100 thold), f_keep = 0.991
+[llama-server-1] 5.04.981.121 I slot launch_slot_: id  0 | task 1837 | processing task, is_child = 0
+[llama-server-1] 5.10.490.514 I slot print_timing: id  0 | task 1837 | prompt eval time =    1749.47 ms /    20 tokens (   87.47 ms per token,    11.43 tokens per second)
+[llama-server-1] 5.10.490.520 I slot print_timing: id  0 | task 1837 |        eval time =    3759.81 ms /    25 tokens (  156.66 ms per token,     6.38 tokens per second)
+[llama-server-1] 5.10.490.520 I slot print_timing: id  0 | task 1837 |       total time =    5509.28 ms /    45 tokens
+[llama-server-1] 5.10.490.522 I slot print_timing: id  0 | task 1837 |    graphs reused =       1156
+[llama-server-1] 5.10.490.522 I slot print_timing: id  0 | task 1837 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.10.491.015 I slot      release: id  0 | task 1837 | stop processing: n_tokens = 2658, truncated = 0
+[llama-server-1] 5.10.501.427 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.994 (> 0.100 thold), f_keep = 0.983
+[llama-server-1] 5.10.501.561 I slot launch_slot_: id  0 | task 1874 | processing task, is_child = 0
+[llama-server-1] 5.15.712.261 I slot print_timing: id  0 | task 1874 | prompt eval time =    1270.69 ms /    15 tokens (   84.71 ms per token,    11.80 tokens per second)
+[llama-server-1] 5.15.712.267 I slot print_timing: id  0 | task 1874 |        eval time =    3939.93 ms /    26 tokens (  157.60 ms per token,     6.35 tokens per second)
+[llama-server-1] 5.15.712.268 I slot print_timing: id  0 | task 1874 |       total time =    5210.62 ms /    41 tokens
+[llama-server-1] 5.15.712.269 I slot print_timing: id  0 | task 1874 |    graphs reused =       1180
+[llama-server-1] 5.15.712.269 I slot print_timing: id  0 | task 1874 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.15.712.760 I slot      release: id  0 | task 1874 | stop processing: n_tokens = 2654, truncated = 0
+[llama-server-1] 5.15.723.275 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.994 (> 0.100 thold), f_keep = 0.985
+[llama-server-1] 5.15.723.462 I slot launch_slot_: id  0 | task 1911 | processing task, is_child = 0
+[llama-server-1] 5.21.520.668 I slot print_timing: id  0 | task 1911 | prompt eval time =    1570.92 ms /    17 tokens (   92.41 ms per token,    10.82 tokens per second)
+[llama-server-1] 5.21.520.673 I slot print_timing: id  0 | task 1911 |        eval time =    4226.19 ms /    28 tokens (  156.53 ms per token,     6.39 tokens per second)
+[llama-server-1] 5.21.520.673 I slot print_timing: id  0 | task 1911 |       total time =    5797.11 ms /    45 tokens
+[llama-server-1] 5.21.520.674 I slot print_timing: id  0 | task 1911 |    graphs reused =       1206
+[llama-server-1] 5.21.520.675 I slot print_timing: id  0 | task 1911 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.21.521.108 I slot      release: id  0 | task 1911 | stop processing: n_tokens = 2658, truncated = 0
+[llama-server-1] 5.21.531.819 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.983
+[llama-server-1] 5.21.531.970 I slot launch_slot_: id  0 | task 1952 | processing task, is_child = 0
+[llama-server-1] 5.26.965.316 I slot print_timing: id  0 | task 1952 | prompt eval time =    1708.05 ms /    19 tokens (   89.90 ms per token,    11.12 tokens per second)
+[llama-server-1] 5.26.965.321 I slot print_timing: id  0 | task 1952 |        eval time =    3725.21 ms /    25 tokens (  155.22 ms per token,     6.44 tokens per second)
+[llama-server-1] 5.26.965.321 I slot print_timing: id  0 | task 1952 |       total time =    5433.26 ms /    44 tokens
+[llama-server-1] 5.26.965.322 I slot print_timing: id  0 | task 1952 |    graphs reused =       1229
+[llama-server-1] 5.26.965.323 I slot print_timing: id  0 | task 1952 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.26.965.825 I slot      release: id  0 | task 1952 | stop processing: n_tokens = 2657, truncated = 0
+[llama-server-1] 5.26.976.597 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.984
+[llama-server-1] 5.26.976.773 I slot launch_slot_: id  0 | task 1988 | processing task, is_child = 0
+[llama-server-1] 5.32.659.084 I slot print_timing: id  0 | task 1988 | prompt eval time =    1652.47 ms /    18 tokens (   91.80 ms per token,    10.89 tokens per second)
+[llama-server-1] 5.32.659.089 I slot print_timing: id  0 | task 1988 |        eval time =    4029.73 ms /    27 tokens (  154.99 ms per token,     6.45 tokens per second)
+[llama-server-1] 5.32.659.090 I slot print_timing: id  0 | task 1988 |       total time =    5682.20 ms /    45 tokens
+[llama-server-1] 5.32.659.091 I slot print_timing: id  0 | task 1988 |    graphs reused =       1254
+[llama-server-1] 5.32.659.092 I slot print_timing: id  0 | task 1988 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.32.659.526 I slot      release: id  0 | task 1988 | stop processing: n_tokens = 2658, truncated = 0
+[llama-server-1] 5.32.670.073 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.983
+[llama-server-1] 5.32.670.234 I slot launch_slot_: id  0 | task 2028 | processing task, is_child = 0
+[llama-server-1] 5.38.129.792 I slot print_timing: id  0 | task 2028 | prompt eval time =    1719.44 ms /    19 tokens (   90.50 ms per token,    11.05 tokens per second)
+[llama-server-1] 5.38.129.798 I slot print_timing: id  0 | task 2028 |        eval time =    3740.04 ms /    25 tokens (  155.83 ms per token,     6.42 tokens per second)
+[llama-server-1] 5.38.129.799 I slot print_timing: id  0 | task 2028 |       total time =    5459.47 ms /    44 tokens
+[llama-server-1] 5.38.129.800 I slot print_timing: id  0 | task 2028 |    graphs reused =       1277
+[llama-server-1] 5.38.129.800 I slot print_timing: id  0 | task 2028 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.38.130.312 I slot      release: id  0 | task 2028 | stop processing: n_tokens = 2657, truncated = 0
+[llama-server-1] 5.38.140.932 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.984
+[llama-server-1] 5.38.141.078 I slot launch_slot_: id  0 | task 2065 | processing task, is_child = 0
+[llama-server-1] 5.43.433.734 I slot print_timing: id  0 | task 2065 | prompt eval time =    1700.78 ms /    19 tokens (   89.51 ms per token,    11.17 tokens per second)
+[llama-server-1] 5.43.433.740 I slot print_timing: id  0 | task 2065 |        eval time =    3591.77 ms /    24 tokens (  156.16 ms per token,     6.40 tokens per second)
+[llama-server-1] 5.43.433.741 I slot print_timing: id  0 | task 2065 |       total time =    5292.55 ms /    43 tokens
+[llama-server-1] 5.43.433.741 I slot print_timing: id  0 | task 2065 |    graphs reused =       1299
+[llama-server-1] 5.43.433.742 I slot print_timing: id  0 | task 2065 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.43.434.219 I slot      release: id  0 | task 2065 | stop processing: n_tokens = 2656, truncated = 0
+[llama-server-1] 5.43.444.905 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.994 (> 0.100 thold), f_keep = 0.984
+[llama-server-1] 5.43.445.082 I slot launch_slot_: id  0 | task 2100 | processing task, is_child = 0
+[llama-server-1] 5.46.976.868 I slot print_timing: id  0 | task 2100 | prompt eval time =    1340.29 ms /    16 tokens (   83.77 ms per token,    11.94 tokens per second)
+[llama-server-1] 5.46.976.904 I slot print_timing: id  0 | task 2100 |        eval time =    2191.42 ms /    15 tokens (  156.53 ms per token,     6.39 tokens per second)
+[llama-server-1] 5.46.976.922 I slot print_timing: id  0 | task 2100 |       total time =    3531.71 ms /    31 tokens
+[llama-server-1] 5.46.976.938 I slot print_timing: id  0 | task 2100 |    graphs reused =       1312
+[llama-server-1] 5.46.976.953 I slot print_timing: id  0 | task 2100 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.46.977.409 I slot      release: id  0 | task 2100 | stop processing: n_tokens = 2644, truncated = 0
+[llama-server-1] 5.46.987.119 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.995 (> 0.100 thold), f_keep = 0.989
+[llama-server-1] 5.46.987.293 I slot launch_slot_: id  0 | task 2123 | processing task, is_child = 0
+[llama-server-1] 5.50.920.493 I slot print_timing: id  0 | task 2123 | prompt eval time =    1109.75 ms /    12 tokens (   92.48 ms per token,    10.81 tokens per second)
+[llama-server-1] 5.50.920.531 I slot print_timing: id  0 | task 2123 |        eval time =    2823.35 ms /    19 tokens (  156.85 ms per token,     6.38 tokens per second)
+[llama-server-1] 5.50.920.548 I slot print_timing: id  0 | task 2123 |       total time =    3933.10 ms /    31 tokens
+[llama-server-1] 5.50.920.564 I slot print_timing: id  0 | task 2123 |    graphs reused =       1329
+[llama-server-1] 5.50.920.579 I slot print_timing: id  0 | task 2123 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.50.920.802 I slot      release: id  0 | task 2123 | stop processing: n_tokens = 2644, truncated = 0
+[llama-server-1] 5.50.930.936 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.996 (> 0.100 thold), f_keep = 0.989
+[llama-server-1] 5.50.931.111 I slot launch_slot_: id  0 | task 2151 | processing task, is_child = 0
+[llama-server-1] 5.54.492.475 I slot print_timing: id  0 | task 2151 | prompt eval time =    1025.51 ms /    11 tokens (   93.23 ms per token,    10.73 tokens per second)
+[llama-server-1] 5.54.492.515 I slot print_timing: id  0 | task 2151 |        eval time =    2535.76 ms /    17 tokens (  158.48 ms per token,     6.31 tokens per second)
+[llama-server-1] 5.54.492.532 I slot print_timing: id  0 | task 2151 |       total time =    3561.26 ms /    28 tokens
+[llama-server-1] 5.54.492.547 I slot print_timing: id  0 | task 2151 |    graphs reused =       1344
+[llama-server-1] 5.54.492.563 I slot print_timing: id  0 | task 2151 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.54.492.793 I slot      release: id  0 | task 2151 | stop processing: n_tokens = 2641, truncated = 0
+[llama-server-1] 5.54.503.941 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.990
+[llama-server-1] 5.54.504.087 I slot launch_slot_: id  0 | task 2176 | processing task, is_child = 0
+[llama-server-1] 5.59.728.674 I slot print_timing: id  0 | task 2176 | prompt eval time =    1628.46 ms /    18 tokens (   90.47 ms per token,    11.05 tokens per second)
+[llama-server-1] 5.59.728.711 I slot print_timing: id  0 | task 2176 |        eval time =    3596.02 ms /    24 tokens (  156.35 ms per token,     6.40 tokens per second)
+[llama-server-1] 5.59.728.728 I slot print_timing: id  0 | task 2176 |       total time =    5224.48 ms /    42 tokens
+[llama-server-1] 5.59.728.745 I slot print_timing: id  0 | task 2176 |    graphs reused =       1366
+[llama-server-1] 5.59.728.760 I slot print_timing: id  0 | task 2176 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 5.59.728.957 I slot      release: id  0 | task 2176 | stop processing: n_tokens = 2655, truncated = 0
+[llama-server-1] 5.59.739.342 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.995 (> 0.100 thold), f_keep = 0.985
+[llama-server-1] 5.59.739.486 I slot launch_slot_: id  0 | task 2212 | processing task, is_child = 0
+[llama-server-1] 6.04.690.116 I slot print_timing: id  0 | task 2212 | prompt eval time =    1147.45 ms /    13 tokens (   88.27 ms per token,    11.33 tokens per second)
+[llama-server-1] 6.04.690.149 I slot print_timing: id  0 | task 2212 |        eval time =    3803.08 ms /    25 tokens (  158.46 ms per token,     6.31 tokens per second)
+[llama-server-1] 6.04.690.166 I slot print_timing: id  0 | task 2212 |       total time =    4950.53 ms /    38 tokens
+[llama-server-1] 6.04.690.182 I slot print_timing: id  0 | task 2212 |    graphs reused =       1389
+[llama-server-1] 6.04.690.197 I slot print_timing: id  0 | task 2212 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 6.04.690.395 I slot      release: id  0 | task 2212 | stop processing: n_tokens = 2651, truncated = 0
+[llama-server-1] 6.04.701.227 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.991 (> 0.100 thold), f_keep = 0.987
+[llama-server-1] 6.04.701.371 I slot launch_slot_: id  0 | task 2247 | processing task, is_child = 0
+[llama-server-1] 6.11.629.471 I slot print_timing: id  0 | task 2247 | prompt eval time =    2078.11 ms /    25 tokens (   83.12 ms per token,    12.03 tokens per second)
+[llama-server-1] 6.11.629.508 I slot print_timing: id  0 | task 2247 |        eval time =    4849.89 ms /    32 tokens (  156.45 ms per token,     6.39 tokens per second)
+[llama-server-1] 6.11.629.524 I slot print_timing: id  0 | task 2247 |       total time =    6928.01 ms /    57 tokens
+[llama-server-1] 6.11.629.540 I slot print_timing: id  0 | task 2247 |    graphs reused =       1419
+[llama-server-1] 6.11.629.555 I slot print_timing: id  0 | task 2247 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 6.11.630.045 I slot      release: id  0 | task 2247 | stop processing: n_tokens = 2672, truncated = 0
+[llama-server-1] 6.11.640.412 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.995 (> 0.100 thold), f_keep = 0.978
+[llama-server-1] 6.11.640.555 I slot launch_slot_: id  0 | task 2294 | processing task, is_child = 0
+[llama-server-1] 6.17.726.443 I slot print_timing: id  0 | task 2294 | prompt eval time =    1082.70 ms /    12 tokens (   90.23 ms per token,    11.08 tokens per second)
+[llama-server-1] 6.17.726.477 I slot print_timing: id  0 | task 2294 |        eval time =    5003.09 ms /    33 tokens (  156.35 ms per token,     6.40 tokens per second)
+[llama-server-1] 6.17.726.494 I slot print_timing: id  0 | task 2294 |       total time =    6085.79 ms /    45 tokens
+[llama-server-1] 6.17.726.510 I slot print_timing: id  0 | task 2294 |    graphs reused =       1450
+[llama-server-1] 6.17.726.526 I slot print_timing: id  0 | task 2294 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 6.17.726.725 I slot      release: id  0 | task 2294 | stop processing: n_tokens = 2658, truncated = 0
+[llama-server-1] 6.17.736.957 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.993 (> 0.100 thold), f_keep = 0.983
+[llama-server-1] 6.17.737.130 I slot launch_slot_: id  0 | task 2340 | processing task, is_child = 0
+[llama-server-1] 6.25.684.397 I slot print_timing: id  0 | task 2340 | prompt eval time =    1713.21 ms /    19 tokens (   90.17 ms per token,    11.09 tokens per second)
+[llama-server-1] 6.25.684.435 I slot print_timing: id  0 | task 2340 |        eval time =    6233.95 ms /    41 tokens (  155.85 ms per token,     6.42 tokens per second)
+[llama-server-1] 6.25.684.452 I slot print_timing: id  0 | task 2340 |       total time =    7947.17 ms /    60 tokens
+[llama-server-1] 6.25.684.468 I slot print_timing: id  0 | task 2340 |    graphs reused =       1489
+[llama-server-1] 6.25.684.483 I slot print_timing: id  0 | task 2340 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 6.25.684.687 I slot      release: id  0 | task 2340 | stop processing: n_tokens = 2673, truncated = 0

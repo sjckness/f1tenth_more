@@ -455,14 +455,15 @@ SERVER  (one llama-server, shared by every run; started once, killed once)
                          --metrics)
 
 MEASURE  (each run gets analytics_runs/YYYY-MM-DD-<label>/ holding report.json,
-          report.md, events.jsonl and commands.txt -- nothing lands in the repo)
+          report.md, events.jsonl, commands.txt and system_prompt.txt -- committed:
+          a run is evidence, only _server/ stays gitignored)
   one "command"          one prompt, no node, one generation      (--exec-file)
   sweep [FILE]           every line of FILE (default test/commands.sample.txt)
   compare A B [FILE]     two models, one command file, back to back: up A ->
                          sweep -> down, up B -> sweep -> down. Lives in
                          analytics_runs/sequential/<date>-A-vs-B/ with A/ and B/
                          (their own report.json, report.md, events, commands,
-                         llama-server.log) plus one comparison.md
+                         prompt, llama-server.log) plus one comparison.md
   node "command"         the real node, dry run, its RESULT line   (--exec)
   live "command"         the real node and the mission LOADS       (--exec --live)
   idle                   recorder for a node you start by hand: it prints the

@@ -52,6 +52,8 @@ Usage
     ros2 run llm llm_analytics --exec-file commands.txt
 
     # --out report.json also writes report.md beside it, in the same folder
+    # --events events.jsonl also keeps commands.txt and system_prompt.txt beside
+    # it: the input and the prompt, so the folder explains its own numbers
 
 Deliberate limits
 -----------------
@@ -1039,6 +1041,11 @@ class Session:
         self.airlock = airlock
         self.go_to_enabled = go_to_enabled
         self.events_path = events_path
+        # Where the prompt that framed every command is kept, and whether the
+        # first real request has already provided it (see _keep_system_prompt).
+        self.system_prompt_path = (system_prompt_snapshot_path(events_path)
+                                   if events_path else None)
+        self.system_prompt_written = False
         self.raw_chars = raw_chars
         self.show_raw = show_raw
         self.verbose = verbose
@@ -1092,11 +1099,40 @@ class Session:
                 go_to_enabled=self.go_to_enabled, airlock=self.airlock,
                 occurrence=self._occurrence(command))
             self.records.append(record)
+            self._keep_system_prompt(prompt, kind)
             self._write_event(record)
         for warning in record['warnings']:
             self.warn(warning)
         self._print_exchange(record)
         return record
+
+    def _keep_system_prompt(self, prompt, kind):
+        r"""Keep the system prompt from the first real request, once.
+
+        In serve and --exec mode the proxy never reads a prompt file: the node
+        built the string and sent it, so the prefix before `\ncomando:` IS the
+        system prompt the run measured. Only the first non-warmup request is
+        used -- a retry re-wraps the command, never the prompt -- and it is
+        written atomically, so a half-written artefact cannot outlive a crash.
+
+        A write failure is a warning, never an abort: the measurement is the
+        point (the same rule as commands.txt).
+        """
+        if self.system_prompt_written or not self.system_prompt_path:
+            return
+        if kind != KIND_COMPLETION or not isinstance(prompt, str):
+            return
+        head, separator, _ = prompt.rpartition(PROMPT_HEAD)
+        if not separator:
+            return
+        try:
+            _write_bytes_atomically(self.system_prompt_path, head.encode('utf-8'))
+        except OSError as error:
+            self.warn(f'cannot keep the system prompt beside the capture: {error}')
+            return
+        self.system_prompt_written = True
+        print(f'  prompt     {self.system_prompt_path}  '
+              f'sha256={_sha256(head)[:12]}', flush=True)
 
     def _write_event(self, record):
         """Append one JSON line and flush it: a crash must not cost the log."""
@@ -1572,6 +1608,9 @@ def format_markdown_report(payload):
             parts.append(f'sha256 `{sha[:12]}`')
         suffix = f'  ({", ".join(parts)})' if parts else ''
         lines.append(f'- input: `{name}`{suffix}')
+    if session.get('system_prompt_snapshot'):
+        name = os.path.basename(session['system_prompt_snapshot'])
+        lines.append(f'- prompt snapshot: `{name}`')
     for record in records:
         parsed = _dict(_dict(record).get('input'))
         if parsed.get('system_prompt_sha256'):
@@ -1609,6 +1648,21 @@ def write_reports(out_path, payload):
     json_path = write_report(out_path, payload)
     markdown_file = write_markdown_report(markdown_path(json_path), payload)
     return json_path, markdown_file
+
+
+def _write_bytes_atomically(path, data):
+    """Write `data` to `path` through `<path>.tmp` and os.replace().
+
+    The same discipline as write_report(): a reader either sees the previous
+    file or the complete new one, never a half-written capture artefact.
+    """
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    temporary = f'{path}.tmp'
+    with open(temporary, 'wb') as handle:
+        handle.write(data)
+    os.replace(temporary, path)
+    return path
 
 
 def commands_snapshot_path(events_path):
@@ -1651,16 +1705,61 @@ def write_commands_snapshot(events_path, exec_file=None, commands=None):
         source = 'exec'
         count = len(commands)
     path = commands_snapshot_path(events_path)
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    temporary = f'{path}.tmp'
-    with open(temporary, 'wb') as handle:
-        handle.write(data)
-    os.replace(temporary, path)
+    _write_bytes_atomically(path, data)
     return {
         'commands_snapshot': path,
         'commands_source': source,
         'commands_count': count,
         'commands_sha256': hashlib.sha256(data).hexdigest(),
+    }
+
+
+def system_prompt_snapshot_path(events_path):
+    """Where a run's system prompt is kept: `system_prompt.txt` beside the log.
+
+    Derived from `--events` for the same reason as `commands_snapshot_path()`:
+    the run's own folder is the only place where the prompt and the exchanges
+    it framed cannot be separated, and a copy somebody has to remember to make
+    is the copy that goes missing.
+    """
+    return os.path.join(os.path.dirname(events_path), 'system_prompt.txt')
+
+
+def write_system_prompt_snapshot(events_path, system_prompt=None, prompt_file=None):
+    """Keep this run's system prompt beside its capture; return session keys.
+
+    `system_prompt_sha256` on every exchange is the hash of the string the node
+    really sent, so the snapshot must hash to the same value or the folder
+    proves nothing. `prompt_file` is copied byte for byte -- a prompt edit is
+    then a diff, not a re-typing -- and `system_prompt` is the tie-breaker:
+    should a checkout have rewritten the line endings, the bytes actually sent
+    are kept rather than a file whose hash disagrees with the report.
+
+    Passing only the string is the live/idle/`--exec` case, where the proxy
+    never read a file: the prefix of the first request is the prompt of record.
+
+    Returns an empty dict when there is no capture to write beside
+    (`--no-events`) or nothing to write -- same rule as the commands copy.
+    """
+    if not events_path or (system_prompt is None and not prompt_file):
+        return {}
+    data = None
+    source = None
+    if prompt_file:
+        with open(prompt_file, 'rb') as handle:
+            data = handle.read()
+        source = 'prompt-file'
+    if system_prompt is not None:
+        text = system_prompt.encode('utf-8')
+        if data is None or hashlib.sha256(data).hexdigest() != _sha256(system_prompt):
+            data = text
+            source = 'request'
+    path = system_prompt_snapshot_path(events_path)
+    _write_bytes_atomically(path, data)
+    return {
+        'system_prompt_snapshot': path,
+        'system_prompt_source': source,
+        'system_prompt_sha256': hashlib.sha256(data).hexdigest(),
     }
 
 
@@ -1985,6 +2084,27 @@ def load_system_prompt(go_to_enabled=True):
         raise RuntimeError(
             f'cannot read prompts/{filename}: '
             f'{type(error).__name__}: {error}') from error
+
+
+def prompt_file_path(filename):
+    """Locate a shipped prompt file, in the source tree or the install share.
+
+    `plan_translate.load_intent_prompt()` reads from these same two places;
+    this exists so a run can copy the file's own bytes instead of re-encoding
+    the string it decoded.
+    """
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    local = os.path.join(here, 'prompts', filename)
+    if os.path.isfile(local):
+        return local
+    try:
+        from ament_index_python.packages import get_package_share_directory
+        share = get_package_share_directory('llm')
+    except Exception as error:  # noqa: BLE001 -- a diagnostic, not a crash
+        raise RuntimeError(
+            f'cannot find prompts/{filename}: '
+            f'{type(error).__name__}: {error}') from error
+    return os.path.join(share, 'prompts', filename)
 
 
 def build_intent_request(command, system_prompt, n_predict=N_PREDICT,
@@ -2353,6 +2473,25 @@ def _record(opts, upstream):
     if extra.get('commands_snapshot'):
         print(f'  input      {extra["commands_snapshot"]}  '
               f'sha256={extra["commands_sha256"][:12]}', flush=True)
+    # The other half of the input: the exact prompt that framed those commands.
+    # --exec-file already knows which file it loads, so the file's own bytes go
+    # beside the capture before the first request; serve and --exec have no file
+    # in hand and take the prefix of the first request (Session.add).
+    try:
+        system_prompt = prompt_file = None
+        if opts.exec_file:
+            system_prompt, filename = load_system_prompt(opts.go_to is not False)
+            prompt_file = prompt_file_path(filename)
+        extra.update(write_system_prompt_snapshot(
+            session.events_path, system_prompt=system_prompt,
+            prompt_file=prompt_file))
+    except (OSError, RuntimeError) as error:
+        session.warn(f'cannot keep the system prompt beside the capture: {error}')
+    if extra.get('system_prompt_snapshot'):
+        # Already written: the proxy must not rewrite it from the first request.
+        session.system_prompt_written = True
+        print(f'  prompt     {extra["system_prompt_snapshot"]}  '
+              f'sha256={extra["system_prompt_sha256"][:12]}', flush=True)
     exit_code = 0
     try:
         if opts.commands:

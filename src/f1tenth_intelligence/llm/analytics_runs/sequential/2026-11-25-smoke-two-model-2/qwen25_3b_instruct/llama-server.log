@@ -1,0 +1,33 @@
+[INFO] [launch]: All log files can be found below /home/alex/.ros/log/2026-11-25-14-56-03-684785-alex-desktop-199818
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: [llm.launch] model='qwen25_3b_instruct' (explicit) (/home/alex/projects/llm/models/qwen2.5-3b-instruct-q5_k_m.gguf, port=8083) interrogation='planner' (llm_planner_node, not launched by this file -- run it by hand) -- server starting now.
+[INFO] [llama-server-1]: process started with pid [199836]
+[llama-server-1] warning: no usable GPU found, --gpu-layers option will be ignored
+[llama-server-1] warning: one possible reason is that llama.cpp was compiled without GPU support
+[llama-server-1] warning: consult docs/build.md for compilation instructions
+[llama-server-1] 0.00.005.524 I srv  llama_server: initializing ...
+[llama-server-1] 0.00.005.560 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[llama-server-1] 0.00.008.447 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[llama-server-1] 0.00.010.691 I srv    load_model: loading model '/home/alex/projects/llm/models/qwen2.5-3b-instruct-q5_k_m.gguf'
+[llama-server-1] 0.00.396.965 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[llama-server-1] 0.01.948.808 I cmn          init: llama threadpool init, n_threads = 4
+[llama-server-1] 0.02.451.927 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 32768, kv_unified = 'true'
+[llama-server-1] 0.02.467.304 I srv  server_run_i: model loaded
+[llama-server-1] 0.02.467.312 I srv  server_on_li: listening on http://127.0.0.1:8083
+[llama-server-1] 0.04.128.929 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[llama-server-1] 0.04.129.075 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
+[llama-server-1] 0.49.062.887 I slot print_timing: id  0 | task 1 | prompt processing, n_tokens =   2048, progress = 0.78, t =  44.93 s / 45.58 tokens per second
+[llama-server-1] 1.07.707.651 I slot print_timing: id  0 | task 1 | prompt eval time =   59558.45 ms /  2635 tokens (   22.60 ms per token,    44.24 tokens per second)
+[llama-server-1] 1.07.707.656 I slot print_timing: id  0 | task 1 |        eval time =    4020.00 ms /    29 tokens (  143.57 ms per token,     6.97 tokens per second)
+[llama-server-1] 1.07.707.657 I slot print_timing: id  0 | task 1 |       total time =   63578.45 ms /  2664 tokens
+[llama-server-1] 1.07.707.661 I slot print_timing: id  0 | task 1 |    graphs reused =         28
+[llama-server-1] 1.07.707.662 I slot print_timing: id  0 | task 1 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.07.707.952 I slot      release: id  0 | task 1 | stop processing: n_tokens = 2663, truncated = 0
+[llama-server-1] 1.07.730.091 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.992 (> 0.100 thold), f_keep = 0.985
+[llama-server-1] 1.07.730.209 I slot launch_slot_: id  0 | task 158 | processing task, is_child = 0
+[llama-server-1] 1.16.584.772 I slot print_timing: id  0 | task 158 | prompt eval time =    1331.54 ms /    20 tokens (   66.58 ms per token,    15.02 tokens per second)
+[llama-server-1] 1.16.584.817 I slot print_timing: id  0 | task 158 |        eval time =    7522.90 ms /    39 tokens (  197.97 ms per token,     5.05 tokens per second)
+[llama-server-1] 1.16.584.821 I slot print_timing: id  0 | task 158 |       total time =    8854.44 ms /    59 tokens
+[llama-server-1] 1.16.584.821 I slot print_timing: id  0 | task 158 |    graphs reused =         65
+[llama-server-1] 1.16.584.822 I slot print_timing: id  0 | task 158 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.16.584.968 I slot      release: id  0 | task 158 | stop processing: n_tokens = 2680, truncated = 0

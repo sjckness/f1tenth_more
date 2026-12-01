@@ -11,6 +11,7 @@ submodules (read-only; not first-party code).
 | Workspace overview, param reference, bringup choice table | `README.md` |
 | Hard-won gotchas (DDS lease, test discovery, rebuild policy, Thor) | `CLAUDE.md` |
 | Assistant memory (this bank) | `memory-bank/` |
+| **Thesis benchmark log** — every experimental run, model, setting and result (append-only) | `benchmarks.md` |
 | Narrative docs: setup, procedures, analyses, history | `docs/{setup,procedures,analysis,history,topic_optimization}/` |
 | Model-validation / CSV diagnostics doc | `docs/DIAGNOSTICS.md`, `docs/wall_turn_investigation.md` |
 

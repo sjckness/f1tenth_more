@@ -15,3 +15,6 @@
 2026-11-25 — planner.md: §1–§2 slimmed around scripts/analytics.sh; Log moved to the end and renumbered (bugs §7, pointers §8, log §9). Docs only.
 - 2026-11-25 — planner.md §2.1: 13-row metric cheat sheet mapping every llm_analytics summary/report.md line to its meaning (labels verified against format_summary(); warmup 0 and retries 0 normal in sweep/one, airlock error classes, median vs cold max, prompt-cache tokens, RSS host RAM, KV and /metrics unknown until NEXT-06). Docs only.
 - 2026-11-25: registered llama32_3b_instruct (q5_k_m, :8083, -c 16384 to avoid the OOM its 131072-token default caused) and verified the sequential 2-model `compare` live (planner.md 2/2.1/4/9, llm README+memory; llm_analytics.py untouched, 83/83).
+
+- 2026-11-28 — benchmarks.md added: append-only thesis experiment log (hardware, models, four phases, 11-run ledger, 50-command head-to-head, per-run findings) seeded from analytics_runs/; planner.md §8/§9 + 01-index.md cross-linked. Docs only.
+- 2026-11-28 — analytics_runs/ is tracked (D-B reversed): all 11 capture folders staged, system_prompt.txt written beside --events and hash-verified backfill into older runs, analytics_runs/_server/ still ignored; 8 new tests, 91/91 green. Staged, not committed.

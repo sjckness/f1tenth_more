@@ -1,59 +1,65 @@
-# Sample command file for `llm_analytics --exec-file` (see README, "Analytics").
-#
-#   source scripts/env/jazzy.sh
-#   ros2 run llm llm_analytics --exec-file \
-#       src/f1tenth_intelligence/llm/test/commands.sample.txt --airlock
-#
-# Format (load_command_file): one command per line, leading/trailing whitespace
-# trimmed, blank lines and lines starting with '#' skipped. The interior of a
-# line is passed through untouched -- so a trailing comment is NOT a comment,
-# it is part of the command sent to the model.
-#
-# Every line costs one generation (~15-20 s at 6.8 tok/s on Qwen2.5-3B q5_k_m,
-# plus --airlock's own retry budget). This file mixes the plan shapes the v2
-# prompt teaches, in Italian (prompts/planner_system_prompt.v2.it.txt is the
-# Italian prompt; a command in another language is a different test).
-#
-# 20 commands -- a benchmark sweep, not a smoke test: it covers every phase
-# shape the prompt teaches (wall/object/distance guards, turns, reverse, go_to
-# on COCO classes) and six commands that SHOULD be refused. Captures from it
-# live in analytics_runs/<YYYY-MM-DD-label>/commands.txt: llm_analytics copies
-# this file there, byte for byte, before the first command goes out, so a run
-# folder never has to guess which version of this file produced it
-# (planner.md section 1.6).
-#
-# Nothing here moves the robot: --exec-file posts the node's own request
-# itself and never loads or starts a mission.
+# ============================================================================
+# 50-Command Italian Benchmark Sweep (Easy -> Adversarial)
+# ============================================================================
 
+# -- TIER 1: EASY — Single & 2-step straight, distance, and wall guards (10) --
+Avanza dritto per 2 metri e fermati.
+Vai avanti fino al muro.
+Percorri 5 metri in linea retta, poi fermati.
+Vai dritto e fermati a 1 metro dalla parete.
+Gira a destra e avanza di 3 metri.
+Svolta a sinistra, poi vai dritto fino in fondo.
+Vai avanti di mezzo metro e gira a destra.
+Avanza fino alla parete e fermati a ottanta centimetri.
+Gira a sinistra e percorri 4 metri.
+Prosegui dritto per 6 metri, poi svolta a sinistra.
 
-# -- straight + wall turn + distance (phases and turns) --------------------
-Vai dritto fino alla parete, poi gira a sinistra e avanza 5 metri.
-Avanza di 4 metri, poi gira a destra e vai dritto fino in fondo al corridoio.
-Vai avanti e fermati a un metro e mezzo dal muro.
-Vai dritto per 3 metri, gira a destra, poi avanza altri 2 metri e gira a sinistra.
+# -- TIER 2: MEDIUM — Multi-step chains & trailing clauses / BUG-01 (10) ----
+Vai dritto e gira a destra alla parete.
+Prosegui avanti, svolta a sinistra al muro e avanza di 3 metri.
+Avanza di 2 metri, gira a destra, percorri altri 4 metri e gira a sinistra.
+Vai dritto fino al muro, gira a sinistra, avanza 2 metri e fermati alla parete.
+Svolta a destra, vai dritto per 3 metri, poi gira a destra e avanza di 1 metro.
+Vai avanti per un metro e mezzo, gira a sinistra e prosegui fino al muro.
+Percorri 4 metri dritto, poi svolta a sinistra e fermati a un metro dalla parete.
+Gira a sinistra, vai avanti fino al muro, poi gira a destra e avanza 5 metri.
+Avanza dritto, alla parete gira a sinistra, poi fai altri 2 metri e gira a destra.
+Vai dritto per 2 metri, gira a sinistra, avanza di 2 metri, gira a sinistra e fermati.
 
-# -- generic obstacles: stop, conditional, pass-through -------------------
-Vai dritto ma fermati prima dell'ostacolo, poi gira a sinistra.
-Avanza dritto e se trovi un ostacolo fermati a 2 metri di distanza.
-Vai dritto, supera l'ostacolo e avanza di altri 4 metri.
-Vai dritto, oltrepassa la scatola e fermati al muro.
+# -- TIER 3: MEDIUM — Obstacles, conditionals & pass-throughs / BUG-02 (8) --
+Vai avanti e fermati prima dell'ostacolo.
+Avanza dritto e fermati a un metro e mezzo dall'ostacolo.
+Prosegui dritto e se c'e' un ostacolo fermati a 2 metri.
+Vai dritto, fermati a cinquanta centimetri dall'ostacolo, poi gira a destra.
+Avanza dritto, supera l'ostacolo e prosegui fino al muro.
+Vai dritto, aggira l'ostacolo e avanza di altri 5 metri.
+Oltrepassa l'ostacolo, vai dritto per 3 metri e gira a sinistra.
+Vai avanti, supera la scatola e fermati a un metro dalla parete.
 
-# -- reverse: a first-class mode, untested live until this run -------------
-Fai la retro di un metro e mezzo, poi gira a destra.
-Vai dritto fino al muro, poi vai indietro di 2 metri e fermati.
+# -- TIER 4: MEDIUM — Reverse & mixed forward/reverse maneuvers (6) ---------
+Fai retromarcia per 2 metri.
+Vai indietro di un metro e poi gira a sinistra.
+Fai la retro di 80 centimetri e fermati.
+Avanza fino al muro, poi fai retromarcia di 1 metro e mezzo.
+Vai dritto per 3 metri, fermati, poi vai indietro di 2 metri e gira a destra.
+Fai la retro di 3 metri, gira a sinistra e avanza di 2 metri.
 
-# -- go_to named COCO classes (needs go_to_enabled=true, the default) ------
-Vai verso il divano e fermati a mezzo metro.
-Raggiungi il tavolo e poi gira a sinistra.
-Avvicinati alla bicicletta e fermati a venti centimetri.
-Vai verso lo zaino.
+# -- TIER 5: HARD — go_to valid COCO targets & unit conversions (8) ---------
+Avvicinati alla sedia.
+Vai verso la bottiglia e fermati a trenta centimetri.
+Raggiungi la persona e fermati a un metro.
+Vai verso il tavolo e poi gira a destra.
+Avvicinati al divano e fermati a 40 centimetri.
+Raggiungi lo zaino e poi gira a sinistra.
+Vai verso la bicicletta e fermati a mezzo metro.
+Avvicinati all'automobile e fermati a 2 metri.
 
-# -- expected refusals: no such class / an individual / an attribute ------
-Vai dritto e fermati vicino alla porta.
-Vai dalla mia collega Giulia.
-Vai verso l'automobile blu.
-
-# -- unsupported action / ambiguous commands ------------------------------
-Vai dritto fino al muro, poi salta l'ostacolo e fermati.
-Gira e avanza per un po' di metri.
-Vai dritto, poi fai la retro e gira.
+# -- TIER 6: HARD — Expected refusals & intentional ambiguities (8) ---------
+Vai dritto fino alla finestra e fermati.
+Raggiungi il semaforo.
+Vai dal mio amico Luca.
+Avvicinati alla sedia rossa e fermati a un metro.
+Vai verso lo zaino nero.
+Vai dritto fino al muro, poi suona il clacson e gira a sinistra.
+Gira e avanza un po'.
+Vai dritto, poi fai la retro e svolta.

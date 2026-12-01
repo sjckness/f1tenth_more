@@ -1,0 +1,2 @@
+vai dritto e gira a sinistra alla parete
+vai dritto, al muro gira a destra e avanza 2 metri

@@ -125,8 +125,9 @@ dominate the per-command averages.
 ### 1.4 Artifacts and exit codes
 
 - `llm_analytics.json` — one report: `session` block (upstream, prompt file + sha256,
-  input snapshot + sha256, paths, warnings, start/finish), `summary` (aggregates, warm-up
-  separated), `server` block (props, KV, RSS), `runs[]` (`--exec` only), `exchanges[]`.
+  input snapshot + sha256, the prompt snapshot's path/sha256, paths, warnings,
+  start/finish), `summary` (aggregates, warm-up separated), `server` block (props, KV,
+  RSS), `runs[]` (`--exec` only), `exchanges[]`.
 - `llm_analytics.md` — the human twin, written automatically beside `--out`
   (`report.json` -> `report.md`, same folder): metadata, the same summary block, then
   one row per exchange — `Command Prompt | Temp | JSON Valid | Airlock Verdict |
@@ -138,6 +139,14 @@ dominate the per-command averages.
   can be handed straight back to the same flag), `--exec` one command per line. Named in
   `report.md` as `- input:`, with a count and a sha256; skipped with `--no-events` (no
   folder) and for an idle recorder (no input). Truncated like the rest: one run, one copy.
+- `system_prompt.txt` — the prompt that framed those commands, written beside `--events`:
+  with `--exec-file` a byte-for-byte copy of the file the tool loaded (so editing the prompt is
+  a diff, and the copy hashes to the `system_prompt_sha256` printed on every exchange); in
+  serve/`--exec`/idle the prefix before `\ncomando:` of the first real request, kept once (a
+  warm-up has no prompt, a retry never replaces it). Named in `report.md` as
+  `- prompt snapshot:`. Skipped with `--no-events`; a write failure is a warning, never an
+  abort — the same rule as `commands.txt`. A capture without its prompt is a number nobody can
+  re-derive (§9, 2026-11-28).
 - Exit codes: `0` clean, `1` at least one exchange or node run went wrong (the sweep still
   finishes and reports), `2` usage/IO problem (cannot listen, unreadable command file,
   `--live` with `--exec-file`).
@@ -148,10 +157,11 @@ dominate the per-command averages.
 
 `scripts/analytics.sh` **is** the workflow. It sources `scripts/env/jazzy.sh`, owns the
 server, makes and names the run folder — `analytics_runs/YYYY-MM-DD-<label>/`, holding
-`report.json`, `report.md`, `events.jsonl` and `commands.txt` — preflights `/health`, and
-prints the equivalent `ros2 run llm llm_analytics ...` line before each run. Nothing lands
-in the repo, and the tool itself is untouched: every flag the wrapper passes is one of the
-tool's own 19. The proxy only records, so with no upstream server a run cannot produce a
+`report.json`, `report.md`, `events.jsonl`, `commands.txt` and `system_prompt.txt` — preflights
+`/health`, and prints the equivalent `ros2 run llm llm_analytics ...` line before each run. The
+folder is committed (D-B, reversed 2026-11-28): the run is evidence, so it travels with the
+repository that produced it. The tool itself is untouched: every flag the wrapper passes is one
+of the tool's own 19. The proxy only records, so with no upstream server a run cannot produce a
 plan — the wrapper exits `3` before the tool starts rather than collecting 502s.
 
 Comparing two `models.yaml` entries is the one thing the wrapper restarts the server for:
@@ -159,7 +169,8 @@ Comparing two `models.yaml` entries is the one thing the wrapper restarts the se
 because two llama-servers would compete for the same RAM and every latency in the report
 would measure contention instead of the model. Both captures land under
 `analytics_runs/sequential/<date>-A-vs-B/` (`A/` and `B/`, each with its own
-`report.json`, `report.md`, `events.jsonl`, `commands.txt` and `llama-server.log`), and
+`report.json`, `report.md`, `events.jsonl`, `commands.txt`, `system_prompt.txt` and
+`llama-server.log`), and
 `scripts/compare_reports.py` writes the one `comparison.md`. That script is a stdlib-only
 *reader*: metadata + the input checks, one aggregate table, one row per command.
 
@@ -308,14 +319,15 @@ decisions: `src/f1tenth_intelligence/llm/README.md`.
 `/home/alex/projects/llm/models/qwen2.5-3b-instruct-q5_k_m.gguf`, so the refusal path
 (5 × HTTP 502) is no longer the only evidence: NEXT-02 recorded **5 real generations,
 5/5 JSON-valid, 0 transport failures** through the proxy. Artifacts are kept untouched
-in `src/f1tenth_intelligence/llm/analytics_runs/NEXT-02-first-capture/` (gitignored,
-decision D-B) and replay offline with `--replay events.jsonl`.
+in `src/f1tenth_intelligence/llm/analytics_runs/NEXT-02-first-capture/` (tracked since
+2026-11-28, D-B reversed) and replay offline with `--replay events.jsonl`.
 
 **Second capture, 2026-11-18 — the first one large enough to benchmark:** 20 Italian
 commands, 139 s, **20/20 JSON-valid, 0 failures, 0 retries**, airlock 12 accepted /
 8 rejected. Judged by hand against the prompt's own rules, **9/20 produced the intended
 plan** and **3 of the 12 accepts were silently wrong** — the airlock validates schema and
-range, not intent. `analytics_runs/2026-11-18-20_first_attempt/` (untracked, D-B) holds
+range, not intent. `analytics_runs/2026-11-18-20_first_attempt/` (tracked since 2026-11-28,
+D-B reversed) holds
 `report.{json,md}`, `events.jsonl`, the replayed twin, the `NOTES.md` verdict table and
 `commands.txt` — the input itself, copied beside the capture since D-F.
 It also filed **BUG-02** (§7) and gave `reverse` its first live evidence.
@@ -334,7 +346,8 @@ registered `llama32_3b_instruct` (`Llama-3.2-3B-Instruct-Q5_K_M.gguf`, :8083,
 `scripts/analytics.sh compare qwen25_3b_instruct llama32_3b_instruct /tmp/smoke_2models.txt
 --label smoke-two-model`, booted each server in turn, ran the same 2 Italian commands,
 stopped it and rendered
-`analytics_runs/sequential/2026-11-25-smoke-two-model-3/comparison.md` (gitignored, D-B;
+`analytics_runs/sequential/2026-11-25-smoke-two-model-3/comparison.md` (tracked since
+2026-11-28, D-B reversed;
 the `/tmp` input was deleted afterwards, but its text — and a byte-identical copy in each
 arm's folder — is that run's `commands.txt`, D-F).
 Both arms booted, answered and stopped cleanly (`down :8083 no longer answers` twice, tool
@@ -418,12 +431,12 @@ move a row to `In progress` before touching it.
 | # | Decision | Options | Leaning | Blocks |
 |---|---|---|---|---|
 | D-A | One sweep file or one per go_to mode? | single file (sample mixes both) vs `--no-go-to` variant with its own file | two files, named after the prompt sha. **Evidence 2026-11-18:** the single file carried all 20 commands with `go_to` on (3 of the 12 accepts are `go_to`), so the positive arm needs one file only; a `--no-go-to` twin is for the refusal arm alone | NEXT-02, NEXT-08 |
-| D-B | Where do captures live? | `llm/analytics/<date>-<prompt_sha7>/` committed vs `~/llm_runs/` untracked | **decided 2026-11-12:** in-package `llm/analytics_runs/<label>/`, untracked via the package `.gitignore` — keep the logs, commit only the conclusions (§9) | — |
+| D-B | Where do captures live? | `llm/analytics/<date>-<prompt_sha7>/` committed vs `~/llm_runs/` untracked | **decided 2026-11-12, reversed 2026-11-28:** in-package `llm/analytics_runs/<label>/`, **tracked** — the package `.gitignore` now ignores only `analytics_runs/_server/` (PID, `current_model`, rotating `llama-server.log`: machine state, not evidence). A run is evidence, and evidence kept on one machine is evidence that will be lost; the folder already carries the input (`commands.txt`, D-F) and now the prompt (`system_prompt.txt`), so the tree alone is enough to replay and re-derive. Cost accepted: ~6 MB of logs in `git`, and `replayed.json` counts as an artefact beside the capture, not a new row (benchmarks.md §3) | — |
 | D-C | Retry behaviour: measure or assume? | `--exec` (node's real retries) vs `--exec-file` (1 generation) for the standing benchmark | `--exec` for the benchmark, `--exec-file` for prompt iteration | NEXT-02 |
 | D-D | Track `memory-bank/` and `changelog.md` in git? | commit them vs `.gitignore` | commit — they are working state, and losing them costs more than the diff noise | NEXT-01 |
 | D-E | GPU sampling dependency | parse `nvidia-smi` CSV vs use NVML via `pynvml` vs stay KV+RSS only | `nvidia-smi` CSV behind `--gpu`, no new import | NEXT-06 |
 | D-F | Does a run folder keep its own input? | hand-copied by the operator vs written by the tool beside `--events` vs behind a `--keep-input` flag | **decided 2026-11-18:** written by the tool, always, no flag — `.clinerules` already requires the input beside its capture, and the step somebody must remember is the step that goes missing. Byte-identical for `--exec-file`, so the copy is re-runnable as-is | — |
-| D-G | Who owns the run-folder ritual — the operator or a script? | keep §2 as prose (18-flag command lines) vs a wrapper that owns env + folder + label + preflight vs changing `llm_analytics`' own defaults | **decided 2026-11-19:** a wrapper, `scripts/analytics.sh`, and no change to the tool. Its 19-flag parser and 83 tests stay the contract; the wrapper passes only documented flags, always passes `--out`/`--events` into a folder it made, and turns `--label` into `YYYY-MM-DD-<label>` (`-2`, `-3` on a same-day rerun) so the append-only rule is enforced instead of remembered. It also owns `up/status/down` because `stack_params.yaml`'s `llama_server_path` default is the Jetson's and every session was retyping the two overrides | — |
+| D-G | Who owns the run-folder ritual — the operator or a script? | keep §2 as prose (18-flag command lines) vs a wrapper that owns env + folder + label + preflight vs changing `llm_analytics`' own defaults | **decided 2026-11-19:** a wrapper, `scripts/analytics.sh`, and no change to the tool. Its 19-flag parser and 91 tests stay the contract; the wrapper passes only documented flags, always passes `--out`/`--events` into a folder it made, and turns `--label` into `YYYY-MM-DD-<label>` (`-2`, `-3` on a same-day rerun) so the append-only rule is enforced instead of remembered. It also owns `up/status/down` because `stack_params.yaml`'s `llama_server_path` default is the Jetson's and every session was retyping the two overrides | — |
 
 ---
 
@@ -610,6 +623,7 @@ commands 5 and 8 flip to `Accepted`, command 6 must **not** change.
 | Node parameters and their defaults | `llm/config/llm_planner_params.yaml`, `src/f1tenth_params/config/stack_params.yaml` |
 | Build/test wrapper (bare `colcon` is broken here) | `scripts/colcon_build.sh` |
 | Example sweep input | `llm/test/commands.sample.txt` |
+| **Experimental runs**: every thesis capture, its model/settings key and its result | `benchmarks.md` (evidence; this file keeps the instrument) |
 | Workspace router for agent context | `memory-bank/01-index.md` |
 
 **Maintenance contract for this file:** add to §9 rather than rewriting history; when a
@@ -624,6 +638,48 @@ never deleted), §8 is the pointer index, §9 is this log.
 *Entries older than the 2026-11-25 (session 2) entry below use the numbering of their day:
 "§7" there is this log (now §9), "§8" is the bug register (now §7), "§9" is the set of
 pointers (now §8). No entry text was rewritten when the log moved to the end of the file.*
+
+### 2026-11-28 — captures are tracked, and the prompt travels with them (D-B reversed)
+
+- **Why:** D-B kept `analytics_runs/` untracked because a capture was "machine-specific
+  timings, not source". That reasoning does not survive the thesis requirement: a measurement
+  whose evidence exists on one laptop is a measurement nobody can audit, and `report.md` already
+  names the prompt by sha256 without keeping the text it hashed. **Reversed:** the package
+  `.gitignore` now ignores only `analytics_runs/_server/` (PID + `current_model` + rotating
+  `llama-server.log` — state of a running server, not a run), and every capture folder is
+  committed: 11 existing folders, ~5.9 MB, `report.json`/`report.md`/`events.jsonl`/
+  `commands.txt`/`llama-server.log`.
+- **New artifact:** `system_prompt.txt` beside `--events`, from
+  `write_system_prompt_snapshot()`. `--exec-file` copies the prompt file byte for byte
+  (`prompt_file_path()` finds it in the source tree, falling back to the install share), so the
+  copy hashes to the `system_prompt_sha256` every exchange records; serve/`--exec`/idle keep the
+  prefix before `\ncomando:` of the first real request — once, from the first non-warm-up
+  exchange, so a retry cannot restate it. Skipped under `--no-events`, atomic (`.tmp` +
+  `os.replace`), and a write failure is a warning, not an abort, like `commands.txt` (D-F).
+- **Backfill:** the 11 captures already on disk were made by a build that did not write the file, so
+  each received a copy of `prompts/planner_system_prompt.v2.it.txt` only *after* `report.md` /
+  `events.jsonl` proved the run's own `system_prompt_sha256` was `84ab53aa1ea8` — a copy that can be
+  re-hashed, not a copy that is merely claimed. The two armed-but-empty `llama32_3b_instruct` arms
+  (killed during a reload, never captured) have no exchanges and no file: nothing to describe.
+- **Report:** `session.system_prompt_snapshot` / `system_prompt_source` /
+  `system_prompt_sha256`, and a `- prompt snapshot:` line in `report.md`. The per-exchange
+  `system_prompt_sha256` is untouched: the snapshot is evidence beside the record, never a
+  replacement for it.
+- **Tests:** 8 new in `test/test_llm_analytics.py` (`TestSystemPromptSnapshot`) — the path, the
+  byte-for-byte copy and its hash identity, the raw request prefix, nothing written for
+  `--no-events`/idle, rerun replacement, the once-only live extraction, and the whole
+  `main() --exec-file` path. **91/91 green.**
+- **Note on scope:** historical §9 entries below still say "untracked (D-B)" because they
+  described the tree of their day; this entry, not a rewrite, is the correction.
+
+
+- **Why:** §9 was accumulating captures — a hand-judged 20-command sweep, two 50-command sweeps, two
+  model comparisons — and that is *evidence*, not tool history. **Moved:** every run, model, setting
+  and result now lives in workspace-root `benchmarks.md` (§0 comparability keys, §1 hardware+models,
+  §2 phases, §3 run ledger, §4 head-to-heads, §5 per-run findings); this file keeps the instrument.
+- **Inherited:** 11 capture folders pre-populated from `analytics_runs/` (9 usable, 2 aborted Llama
+  arms), numbers copied from each `report.md`/`report.json`/`comparison.md`; append-only and exempt
+  from memory-bank pruning. Docs only — no code, no shell, `analytics_runs/` untouched.
 
 ### 2026-11-25 (session 4) — `llama32_3b_instruct` registered; `compare` verified live
 

@@ -1,0 +1,32 @@
+[INFO] [launch]: All log files can be found below /home/alex/.ros/log/2026-11-25-15-06-05-006119-alex-desktop-205340
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: [llm.launch] model='llama32_3b_instruct' (explicit) (/home/alex/projects/llm/models/Llama-3.2-3B-Instruct-Q5_K_M.gguf, port=8083) interrogation='planner' (llm_planner_node, not launched by this file -- run it by hand) -- server starting now.
+[INFO] [llama-server-1]: process started with pid [205350]
+[llama-server-1] warning: no usable GPU found, --gpu-layers option will be ignored
+[llama-server-1] warning: one possible reason is that llama.cpp was compiled without GPU support
+[llama-server-1] warning: consult docs/build.md for compilation instructions
+[llama-server-1] 0.00.003.522 I srv  llama_server: initializing ...
+[llama-server-1] 0.00.003.569 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+[llama-server-1] 0.00.004.117 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+[llama-server-1] 0.00.005.883 I srv    load_model: loading model '/home/alex/projects/llm/models/Llama-3.2-3B-Instruct-Q5_K_M.gguf'
+[llama-server-1] 0.02.705.609 I cmn          init: llama threadpool init, n_threads = 4
+[llama-server-1] 0.03.312.195 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 16384, kv_unified = 'true'
+[llama-server-1] 0.03.321.921 I srv  server_run_i: model loaded
+[llama-server-1] 0.03.321.931 I srv  server_on_li: listening on http://127.0.0.1:8083
+[llama-server-1] 0.04.452.076 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+[llama-server-1] 0.04.452.255 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
+[llama-server-1] 0.49.038.586 I slot print_timing: id  0 | task 1 | prompt processing, n_tokens =   2048, progress = 0.78, t =  44.59 s / 45.93 tokens per second
+[llama-server-1] 1.10.600.823 I slot print_timing: id  0 | task 1 | prompt eval time =   60582.52 ms /  2632 tokens (   23.02 ms per token,    43.44 tokens per second)
+[llama-server-1] 1.10.600.829 I slot print_timing: id  0 | task 1 |        eval time =    5565.96 ms /    26 tokens (  222.64 ms per token,     4.49 tokens per second)
+[llama-server-1] 1.10.600.829 I slot print_timing: id  0 | task 1 |       total time =   66148.48 ms /  2658 tokens
+[llama-server-1] 1.10.600.834 I slot print_timing: id  0 | task 1 |    graphs reused =         25
+[llama-server-1] 1.10.600.835 I slot print_timing: id  0 | task 1 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.10.601.675 I slot      release: id  0 | task 1 | stop processing: n_tokens = 2657, truncated = 0
+[llama-server-1] 1.10.623.293 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.992 (> 0.100 thold), f_keep = 0.986
+[llama-server-1] 1.10.623.440 I slot launch_slot_: id  0 | task 160 | processing task, is_child = 0
+[llama-server-1] 1.22.361.058 I slot print_timing: id  0 | task 160 | prompt eval time =    2806.64 ms /    20 tokens (  140.33 ms per token,     7.13 tokens per second)
+[llama-server-1] 1.22.361.063 I slot print_timing: id  0 | task 160 |        eval time =    8930.87 ms /    40 tokens (  229.00 ms per token,     4.37 tokens per second)
+[llama-server-1] 1.22.361.064 I slot print_timing: id  0 | task 160 |       total time =   11737.51 ms /    60 tokens
+[llama-server-1] 1.22.361.064 I slot print_timing: id  0 | task 160 |    graphs reused =         63
+[llama-server-1] 1.22.361.065 I slot print_timing: id  0 | task 160 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[llama-server-1] 1.22.361.515 I slot      release: id  0 | task 160 | stop processing: n_tokens = 2678, truncated = 0

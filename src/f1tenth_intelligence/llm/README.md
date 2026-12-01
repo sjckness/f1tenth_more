@@ -302,6 +302,15 @@ can be re-run without guessing which version of the file produced it.
 Nothing is written with `--no-events` (no folder) or by an idle recorder (no
 input), and a failed copy is a warning, never an abort.
 
+The other half of the input is `system_prompt.txt`, written in the same folder
+by the same rule: `--exec-file` copies the prompt file's own bytes, so editing
+the prompt shows up as a diff and the copy hashes to the `system_prompt_sha256`
+the report prints and every exchange records; serve, `--exec` and idle keep the
+prefix before `\ncomando:` of the first real request, once (a warm-up carries
+none, a retry cannot restate it). `report.md` names it with `- prompt snapshot:`. The
+11 captures made before this existed were backfilled the same day, each hash-checked
+against the `system_prompt_sha256` the capture itself recorded.
+
 `--exec-file` is the cheap way to measure a lot of commands: one line per
 command, blank lines and `#` comments skipped, and each line is wrapped exactly
 as `llm_planner_node._completion()` wraps it (same system prompt file — the one

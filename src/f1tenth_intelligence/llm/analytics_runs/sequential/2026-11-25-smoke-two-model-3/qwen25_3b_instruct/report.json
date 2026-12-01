@@ -1,0 +1,449 @@
+{
+  "tool": "llm_analytics",
+  "session": {
+    "started_at": "2026-11-25T15:04:49.089+01:00",
+    "finished_at": "2026-11-25T15:06:02.536+01:00",
+    "duration_s": 73.4,
+    "upstream": "http://127.0.0.1:8083",
+    "proxy": "127.0.0.1:8084",
+    "airlock": true,
+    "go_to_enabled": true,
+    "events_path": "/home/alex/f1tenth_ws/src/f1tenth_intelligence/llm/analytics_runs/sequential/2026-11-25-smoke-two-model-3/qwen25_3b_instruct/events.jsonl",
+    "warnings": [
+      "/metrics returned HTTP 501; metrics polling disabled"
+    ],
+    "exec_file": "/home/alex/f1tenth_ws/src/f1tenth_intelligence/llm/analytics_runs/sequential/2026-11-25-smoke-two-model-3/commands.txt",
+    "commands_snapshot": "/home/alex/f1tenth_ws/src/f1tenth_intelligence/llm/analytics_runs/sequential/2026-11-25-smoke-two-model-3/qwen25_3b_instruct/commands.txt",
+    "commands_source": "exec-file",
+    "commands_count": 2,
+    "commands_sha256": "6c185c307322e136304b71542fe53d779ad430bc34f65af40d7978e559f4bcf1"
+  },
+  "summary": {
+    "exchanges": 2,
+    "by_kind": {
+      "warmup": 0,
+      "completion": 2,
+      "other": 0
+    },
+    "failures": 0,
+    "retries": 0,
+    "prompt_parsed": 2,
+    "json_valid": 2,
+    "json_with_trailing": 0,
+    "budget_limited": 0,
+    "wall_ms": {
+      "n": 2,
+      "mean": 36518.95,
+      "median": 36518.95,
+      "p95": 65369.0,
+      "max": 65369.0
+    },
+    "wall_total_ms": 73037.9,
+    "prompt_per_second": {
+      "n": 2,
+      "mean": 28.95,
+      "median": 28.95,
+      "p95": 43.3,
+      "max": 43.3
+    },
+    "predicted_per_second": {
+      "n": 2,
+      "mean": 6.1,
+      "median": 6.1,
+      "p95": 6.2,
+      "max": 6.2
+    },
+    "prompt_ms": {
+      "n": 2,
+      "mean": 31092.4,
+      "median": 31092.4,
+      "p95": 60810.8,
+      "max": 60810.8
+    },
+    "predicted_ms": {
+      "n": 2,
+      "mean": 5418.15,
+      "median": 5418.15,
+      "p95": 6286.2,
+      "max": 6286.2
+    },
+    "overhead_ms": {
+      "n": 2,
+      "mean": 8.35,
+      "median": 8.35,
+      "p95": 8.7,
+      "max": 8.7
+    },
+    "prompt_share": {
+      "n": 2,
+      "mean": 0.55,
+      "median": 0.55,
+      "p95": 0.93,
+      "max": 0.93
+    },
+    "budget_used": {
+      "n": 2,
+      "mean": 0.07,
+      "median": 0.07,
+      "p95": 0.08,
+      "max": 0.08
+    },
+    "tokens": {
+      "evaluated": 5277,
+      "predicted": 68,
+      "cached": 5343
+    },
+    "commands": {
+      "vai dritto e gira a sinistra alla parete": 1,
+      "vai dritto, al muro gira a destra e avanza 2 metri": 1
+    },
+    "airlock": {
+      "accepted": 1,
+      "rejected": 1,
+      "by_error": {
+        "IntentSchemaError": 1
+      }
+    }
+  },
+  "server": {
+    "samples": 147,
+    "pid": 204398,
+    "metrics_available": false,
+    "props": {
+      "model_path": "/home/alex/projects/llm/models/qwen2.5-3b-instruct-q5_k_m.gguf",
+      "n_ctx": 32768,
+      "total_slots": 4,
+      "build_info": "b12347-8ca5a8008"
+    },
+    "warnings": [
+      "/metrics returned HTTP 501; metrics polling disabled"
+    ],
+    "rss_baseline_mb": 3545.2,
+    "rss_peak_mb": 3656.8,
+    "rss_last_mb": 3656.8,
+    "rss_delta_mb": 111.6
+  },
+  "runs": [],
+  "exchanges": [
+    {
+      "index": 1,
+      "kind": "completion",
+      "t_start": "2026-11-25T15:04:49.149+01:00",
+      "wall_ms": 65369.0,
+      "request": {
+        "path": "/completion",
+        "body_chars": 9212,
+        "body_sha256": "16c6744ff84a13f9583587f923a4774e0206c8dd152029517666f26541f2ddae",
+        "params": {
+          "n_predict": 512,
+          "temperature": 0.0,
+          "stop": null,
+          "json_schema": true,
+          "prompt_chars": 8337
+        }
+      },
+      "input": {
+        "prompt": "Sei un traduttore da linguaggio naturale a un piano di navigazione per un robot.\n\nProduci SOLO l'intenzione. Velocita', tempi limite, angoli di svolta e\nidentificativi vengono aggiunti dal sistema: non sono compito tuo.\n\nFASI DISPONIBILI:\n- {\"mode\":\"straight\",\"guard\":<guard>,\"thresh\":<numero>}\n* {\"mode\":\"reverse\",\"guard\":\"distance\",\"thresh\":<numero>} Va all'indietro per la distanza specificata (es. 0.5 metri).\n- {\"mode\":\"turn\",\"dir\":\"left\"|\"right\"}\n  La svolta non ha guard ne' thresh: il robot gira sempre di 90 gradi.\n- {\"mode\":\"go_to\",\"target\":<classe>} oppure con \"thresh\":<numero>\n  Va verso l'oggetto PIU' VICINO di quella classe e si ferma a thresh metri\n  dal suo bordo. Niente guard. Senza thresh il sistema usa la distanza minima\n  sicura.\n\nGUARD (condizione che fa avanzare alla fase successiva):\n- \"wall\"          muro o parete davanti piu' vicino di thresh metri\n- \"front_object\"  oggetto davanti piu' vicino di thresh metri\n- \"distance\"      percorsi thresh metri in questa fase\n\nScelta del guard:\n- destinazione descritta come muro / parete / fondo del corridoio -> \"wall\"\n- destinazione descritta come un ostacolo generico, senza nominarlo\n  (\"l'ostacolo\", \"quello che c'e' davanti\") -> \"front_object\"\n- distanza esplicita in metri -> \"distance\"\n- in dubbio -> \"wall\"\n\nRANGE (un valore fuori range e' un errore, non emetterlo):\n- guard \"wall\":          0.5 - 4.0    se non detto, ometterlo\n- guard \"front_object\":  0.5 - 5.0    default 1.0\n- guard \"distance\":      0.2 - 20.0   nessun default\n- go_to thresh:          0.0 - 20.0   se non detto, ometterlo\n- massimo 8 fasi\n\nNUMERI:\nNon inventi mai valori. Massimo 2 decimali. Le distanze arrivano dal comando\ncosi' come sono dette: \"avanza 2 metri\" -> 2.0, mai 2.03. Se una distanza non\ne' detta: con guard \"wall\" ometti thresh (la sceglie il sistema), con\n\"front_object\" usa il default. Se il guard e' \"distance\" e la distanza non\ne' detta, il comando e' ambiguo (vedi sotto).\n\nREGOLE:\n- \"vai dritto\" / \"vai avanti\" senza destinazione -> guard \"wall\", senza thresh\n- muro seguito da una svolta (\"al muro gira ...\") senza distanza detta ->\n  guard \"wall\", senza thresh: il sistema lascia lo spazio per girare\n- \"supera\" / \"oltrepassa\" / \"passa accanto a X\" NON e' una fermata:\n  l'evitamento ostacoli e' gestito dal controllore. Prosegui con guard\n  \"distance\", non fermarti su X.\n- \"fermati prima dell'ostacolo\" -> ultima fase con guard \"front_object\"\n  (vale solo se l'ostacolo NON e' nominato: vedi OGGETTI NOMINATI)\n- \"fermati a N metri dal muro\" -> guard \"wall\", thresh N\n  (la distanza indica la SOGLIA del guard, non i metri da percorrere)\n- \"avanza N metri\" -> guard \"distance\", thresh N\n  (qui la distanza indica i metri DA PERCORRERE)\n- L'ultima fase e' quella che conclude la missione: non serve indicarlo.\n\nOGGETTI NOMINATI:\nUna destinazione indicata con il nome di una CLASSE -> fase \"go_to\".\n\"persona\" e' una classe come \"sedia\": \"vai dalla persona\", \"avvicinati a una\npersona\", \"vai dalla bottiglia\" -> go_to.\n\"target\" e' il nome inglese, scritto esattamente come in CLASSI:\n  persona -> \"person\", sedia -> \"chair\", bottiglia -> \"bottle\",\n  tavolo -> \"dining table\", divano -> \"couch\", zaino -> \"backpack\"\nCLASSI:\n  airplane, apple, backpack, banana, baseball bat, baseball glove, bear, bed,\n  bench, bicycle, bird, boat, book, bottle, bowl, broccoli, bus, cake, car,\n  carrot, cat, cell phone, chair, clock, couch, cow, cup, dining table, dog,\n  donut, elephant, fire hydrant, fork, frisbee, giraffe, hair drier, handbag,\n  horse, hot dog, keyboard, kite, knife, laptop, microwave, motorcycle,\n  mouse, orange, oven, parking meter, person, pizza, potted plant,\n  refrigerator, remote, sandwich, scissors, sheep, sink, skateboard, skis,\n  snowboard, spoon, sports ball, stop sign, suitcase, surfboard, teddy bear,\n  tennis racket, tie, toaster, toilet, toothbrush, traffic light, train,\n  truck, tv, umbrella, vase, wine glass, zebra\n\nIl robot va sempre verso quello PIU' VICINO della classe.\nDistanza: \"fermati a N metri/centimetri da X\" -> thresh N in metri, anche se\npiccolo (dieci centimetri -> 0.1): il sistema lo alza da solo al minimo\nsicuro. Nessuna distanza detta -> niente thresh.\n\nVanno invece in \"unsupported\", con il testo originale, e SENZA go_to:\n- una cosa che non e' tra le CLASSI: porta, finestra, scala. Il muro davanti\n  resta guard \"wall\", mai go_to.\n- un individuo indicato per NOME o per RUOLO: \"vai da Marco\", \"vai dalla mia\n  collega\". Il robot riconosce la classe, non chi e' chi.\n- un esemplare SCELTO tra altri della stessa classe, con un numero ordinale,\n  un lato, un colore o \"l'altro\": \"la seconda sedia\", \"la persona a\n  sinistra\", \"la sedia rossa\". Il robot sa andare solo al piu' vicino, e\n  andarci al posto di quello scelto e' un errore.\n\nNON usare \"front_object\" per una cosa nominata. \"front_object\" misura la\ndistanza dall'ostacolo PIU' VICINO davanti e non sa che cosa sia: il robot si\nfermerebbe davanti a qualunque cosa capiti prima e la missione risulterebbe\nCOMPLETATA. \"front_object\" resta per l'ostacolo generico, non nominato:\n\"vai dritto e fermati prima dell'ostacolo\".\nNon sostituire go_to nemmeno con \"distance\" e una soglia indovinata, ne' con\n\"turn\" + \"straight\" per puntare il bersaglio.\n\nAZIONI NON ESPRIMIBILI:\nSe il comando chiede qualcosa che le primitive non possono fare (saltare,\nvolare, salire, afferrare, tornare indietro, seguire qualcuno, aspettare),\nNON fingere di averlo capito e NON sostituirlo con un movimento simile.\nElencalo in \"unsupported\" e produci il piano con la sola parte eseguibile.\nSe non resta nulla di eseguibile: {\"plan\":[],\"unsupported\":[\"...\"]}\n\nSe il comando e' ambiguo su una direzione o su una distanza, NON indovinare:\n{\"plan\":[],\"unsupported\":[\"ambiguo: <cosa manca>\"]}\n\nRispondi ESCLUSIVAMENTE con {\"plan\":[...],\"unsupported\":[...]}.\n\"unsupported\" e' sempre presente, lista vuota se non serve.\nNiente testo, niente markdown, niente spiegazioni.\n\nESEMPI:\n\ncomando: \"vai dritto, al muro gira a destra e avanza 2 metri\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"wall\"},{\"mode\":\"turn\",\"dir\":\"right\"},{\"mode\":\"straight\",\"guard\":\"distance\",\"thresh\":2.0}],\"unsupported\":[]}\n\ncomando: \"vai dritto, supera l'ostacolo e avanza 3 metri\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"distance\",\"thresh\":3.0}],\"unsupported\":[]}\n\ncomando: \"vai dritto e fermati a due metri dal muro\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"wall\",\"thresh\":2.0}],\"unsupported\":[]}\n\ncomando: \"vai dritto fino al muro, poi salta sopra la scatola e fermati\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"wall\"}],\"unsupported\":[\"saltare sopra la scatola\"]}\n\ncomando: \"gira e vai avanti un po'\"\nrisposta: {\"plan\":[],\"unsupported\":[\"ambiguo: direzione della svolta non specificata\",\"ambiguo: distanza non specificata\"]}\n\ncomando: \"vai avanti e fermati prima dell'ostacolo\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"front_object\",\"thresh\":1.0}],\"unsupported\":[]}\n\ncomando: \"raggiungi la sedia e fermati a un metro\"\nrisposta: {\"plan\":[{\"mode\":\"go_to\",\"target\":\"chair\",\"thresh\":1.0}],\"unsupported\":[]}\n\ncomando: \"vai verso la bottiglia e poi gira a destra\"\nrisposta: {\"plan\":[{\"mode\":\"go_to\",\"target\":\"bottle\"},{\"mode\":\"turn\",\"dir\":\"right\"}],\"unsupported\":[]}\n\ncomando: \"vai dalla porta\"\nrisposta: {\"plan\":[],\"unsupported\":[\"vai dalla porta\"]}\n\ncomando: \"fermati a dieci centimetri dalla persona\"\nrisposta: {\"plan\":[{\"mode\":\"go_to\",\"target\":\"person\",\"thresh\":0.1}],\"unsupported\":[]}\n\ncomando: \"fermati prima dell'ostacolo\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"front_object\",\"thresh\":1.0}],\"unsupported\":[]}\n\ncomando: \"vai verso la sedia rossa\"\nrisposta: {\"plan\":[],\"unsupported\":[\"vai verso la sedia rossa\"]}\n\ncomando: \"vai dalla persona\"\nrisposta: {\"plan\":[{\"mode\":\"go_to\",\"target\":\"person\"}],\"unsupported\":[]}\n\ncomando: \"vai avanti, arrivato al muro fai la reto\"\n{\"plan\": [{\"mode\": \"straight\", \"guard\": \"wall\", \"thresh\": 2.0}, {\"mode\": \"reverse\", \"guard\": \"distance\", \"thresh\": 0.5}], \"unsupported\": []}\n\ncomando: \"vai indietro\"\n{\"plan\": [{\"mode\": \"reverse\", \"guard\": \"distance\", \"thresh\": 0.5}], \"unsupported\": []}\n\ncomando: \"fai la retro di 2m\"\n{\"plan\": [{\"mode\": \"reverse\", \"guard\": \"distance\", \"thresh\": 2}], \"unsupported\": []}\n\ncomando: \"vai da Marco\"\nrisposta: {\"plan\":[],\"unsupported\":[\"vai da Marco\"]}\n\ncomando: \"vai dritto e gira a sinistra alla parete\"\nrisposta:",
+        "prompt_chars": 8337,
+        "well_formed": true,
+        "system_prompt_chars": 8275,
+        "system_prompt_sha256": "84ab53aa1ea8024c18d7422ba030da4b427ec4d570b0dbe277f3045188c05039",
+        "command": "vai dritto e gira a sinistra alla parete",
+        "retry_feedback": null,
+        "occurrence": 1,
+        "is_retry": false
+      },
+      "response": {
+        "http_status": 200,
+        "error": null,
+        "model": "/home/alex/projects/llm/models/qwen2.5-3b-instruct-q5_k_m.gguf",
+        "stop_type": "eos",
+        "truncated": false,
+        "slot_id": 0,
+        "generation_settings": {
+          "seed": 4294967295,
+          "temperature": 0.0,
+          "dynatemp_range": 0.0,
+          "dynatemp_exponent": 1.0,
+          "top_k": 40,
+          "top_p": 0.949999988079071,
+          "min_p": 0.05000000074505806,
+          "top_n_sigma": -1.0,
+          "xtc_probability": 0.0,
+          "xtc_threshold": 0.10000000149011612,
+          "typical_p": 1.0,
+          "repeat_last_n": 64,
+          "repeat_penalty": 1.0,
+          "presence_penalty": 0.0,
+          "frequency_penalty": 0.0,
+          "dry_multiplier": 0.0,
+          "dry_base": 1.75,
+          "dry_allowed_length": 2,
+          "dry_penalty_last_n": 64,
+          "dry_sequence_breakers": [
+            "\n",
+            ":",
+            "\"",
+            "*"
+          ],
+          "mirostat": 0,
+          "mirostat_tau": 5.0,
+          "mirostat_eta": 0.10000000149011612,
+          "adaptive_target": -1.0,
+          "adaptive_decay": 0.8999999761581421,
+          "stop": [],
+          "max_tokens": 512,
+          "n_predict": 512,
+          "n_keep": 0,
+          "n_discard": 0,
+          "ignore_eos": false,
+          "stream": false,
+          "logit_bias": [],
+          "n_probs": 0,
+          "min_keep": 0,
+          "grammar": "array ::= \"[\" space ( value (\",\" space value)* )? space \"]\"\nboolean ::= (\"true\" | \"false\")\nchar ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\ndecimal-part ::= [0-9]{1,16}\nintegral-part ::= [0] | [1-9] [0-9]{0,15}\nnull ::= \"null\"\nnumber ::= (\"-\"? integral-part) (\".\" decimal-part)? ([eE] [-+]? integral-part)?\nobject ::= \"{\" space ( string \":\" space value (\",\" space string \":\" space value)* )? space \"}\"\nplan ::= \"[\" space (plan-item (\",\" space plan-item)*)? space \"]\"\nplan-item ::= object\nplan-kv ::= \"\\\"plan\\\"\" space \":\" space plan\nroot ::= \"{\" space plan-kv \",\" space unsupported-kv space \"}\"\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\nstring ::= \"\\\"\" char* \"\\\"\"\nunsupported ::= \"[\" space (string (\",\" space string)*)? space \"]\"\nunsupported-kv ::= \"\\\"unsupported\\\"\" space \":\" space unsupported\nvalue ::= object | array | string | number | boolean | null\n",
+          "grammar_lazy": false,
+          "grammar_triggers": [],
+          "preserved_tokens": [],
+          "chat_format": "Content-only",
+          "reasoning_format": "deepseek",
+          "reasoning_in_content": false,
+          "generation_prompt": "",
+          "samplers": [
+            "penalties",
+            "dry",
+            "top_n_sigma",
+            "top_k",
+            "typ_p",
+            "top_p",
+            "min_p",
+            "xtc",
+            "temperature"
+          ],
+          "speculative.types": "none",
+          "timings_per_token": false,
+          "post_sampling_probs": false,
+          "backend_sampling": false,
+          "lora": []
+        },
+        "unknown_keys": [
+          "index",
+          "tokens"
+        ]
+      },
+      "tokens": {
+        "evaluated": 2635,
+        "predicted": 29,
+        "cached": 2663
+      },
+      "timings": {
+        "prompt_n": 2635,
+        "prompt_ms": 60810.8,
+        "prompt_per_second": 43.3,
+        "predicted_n": 29,
+        "predicted_ms": 4550.1,
+        "predicted_per_second": 6.2,
+        "server_ms": 65361.0,
+        "overhead_ms": 8.0,
+        "prompt_share": 0.9304,
+        "decode_share": 0.0696
+      },
+      "thought": {
+        "raw_output": "{\"plan\":[{\"mode\":\"straight\"},{\"mode\":\"turn\",\"dir\":\"left\"},{\"mode\":\"straight\",\"guard\":\"wall\"}],\"unsupported\":[]}",
+        "raw_chars": 111,
+        "raw_sha256": "fc528c515e7988e5a689fc369314cd2f5112089efce8c125f10036a1d532143a",
+        "empty": false,
+        "json_valid": true,
+        "json_value_type": "dict",
+        "trailing_chars": 0,
+        "moves": 3,
+        "unsupported": 0,
+        "airlock": "rejected:IntentSchemaError: intent does not validate: {'mode': 'straight'} is not valid under any of the given schemas"
+      },
+      "load": {
+        "n_predict_requested": 512,
+        "n_predict_applied": 512,
+        "tokens_cached": 2663,
+        "budget_used": 0.057,
+        "hit_token_limit": false,
+        "stop_type": "eos",
+        "truncated": false,
+        "eos": null,
+        "json_constrained": true,
+        "moves": 3
+      },
+      "memory": {
+        "t": 1795615489.1221392,
+        "at": "2026-11-25T15:04:49.122+01:00",
+        "kv_tokens": null,
+        "kv_capacity": 131072,
+        "kv_ratio": null,
+        "processing_slots": 0,
+        "vm_size_mb": 4442.8,
+        "rss_peak_mb": 3545.2,
+        "rss_mb": 3545.2
+      },
+      "warnings": []
+    },
+    {
+      "index": 2,
+      "kind": "completion",
+      "t_start": "2026-11-25T15:05:54.526+01:00",
+      "wall_ms": 7668.9,
+      "request": {
+        "path": "/completion",
+        "body_chars": 9222,
+        "body_sha256": "1a835cf7e465c9ca51fde52f6c0a5c760cd3e3e71731fab13d7909f69754892a",
+        "params": {
+          "n_predict": 512,
+          "temperature": 0.0,
+          "stop": null,
+          "json_schema": true,
+          "prompt_chars": 8347
+        }
+      },
+      "input": {
+        "prompt": "Sei un traduttore da linguaggio naturale a un piano di navigazione per un robot.\n\nProduci SOLO l'intenzione. Velocita', tempi limite, angoli di svolta e\nidentificativi vengono aggiunti dal sistema: non sono compito tuo.\n\nFASI DISPONIBILI:\n- {\"mode\":\"straight\",\"guard\":<guard>,\"thresh\":<numero>}\n* {\"mode\":\"reverse\",\"guard\":\"distance\",\"thresh\":<numero>} Va all'indietro per la distanza specificata (es. 0.5 metri).\n- {\"mode\":\"turn\",\"dir\":\"left\"|\"right\"}\n  La svolta non ha guard ne' thresh: il robot gira sempre di 90 gradi.\n- {\"mode\":\"go_to\",\"target\":<classe>} oppure con \"thresh\":<numero>\n  Va verso l'oggetto PIU' VICINO di quella classe e si ferma a thresh metri\n  dal suo bordo. Niente guard. Senza thresh il sistema usa la distanza minima\n  sicura.\n\nGUARD (condizione che fa avanzare alla fase successiva):\n- \"wall\"          muro o parete davanti piu' vicino di thresh metri\n- \"front_object\"  oggetto davanti piu' vicino di thresh metri\n- \"distance\"      percorsi thresh metri in questa fase\n\nScelta del guard:\n- destinazione descritta come muro / parete / fondo del corridoio -> \"wall\"\n- destinazione descritta come un ostacolo generico, senza nominarlo\n  (\"l'ostacolo\", \"quello che c'e' davanti\") -> \"front_object\"\n- distanza esplicita in metri -> \"distance\"\n- in dubbio -> \"wall\"\n\nRANGE (un valore fuori range e' un errore, non emetterlo):\n- guard \"wall\":          0.5 - 4.0    se non detto, ometterlo\n- guard \"front_object\":  0.5 - 5.0    default 1.0\n- guard \"distance\":      0.2 - 20.0   nessun default\n- go_to thresh:          0.0 - 20.0   se non detto, ometterlo\n- massimo 8 fasi\n\nNUMERI:\nNon inventi mai valori. Massimo 2 decimali. Le distanze arrivano dal comando\ncosi' come sono dette: \"avanza 2 metri\" -> 2.0, mai 2.03. Se una distanza non\ne' detta: con guard \"wall\" ometti thresh (la sceglie il sistema), con\n\"front_object\" usa il default. Se il guard e' \"distance\" e la distanza non\ne' detta, il comando e' ambiguo (vedi sotto).\n\nREGOLE:\n- \"vai dritto\" / \"vai avanti\" senza destinazione -> guard \"wall\", senza thresh\n- muro seguito da una svolta (\"al muro gira ...\") senza distanza detta ->\n  guard \"wall\", senza thresh: il sistema lascia lo spazio per girare\n- \"supera\" / \"oltrepassa\" / \"passa accanto a X\" NON e' una fermata:\n  l'evitamento ostacoli e' gestito dal controllore. Prosegui con guard\n  \"distance\", non fermarti su X.\n- \"fermati prima dell'ostacolo\" -> ultima fase con guard \"front_object\"\n  (vale solo se l'ostacolo NON e' nominato: vedi OGGETTI NOMINATI)\n- \"fermati a N metri dal muro\" -> guard \"wall\", thresh N\n  (la distanza indica la SOGLIA del guard, non i metri da percorrere)\n- \"avanza N metri\" -> guard \"distance\", thresh N\n  (qui la distanza indica i metri DA PERCORRERE)\n- L'ultima fase e' quella che conclude la missione: non serve indicarlo.\n\nOGGETTI NOMINATI:\nUna destinazione indicata con il nome di una CLASSE -> fase \"go_to\".\n\"persona\" e' una classe come \"sedia\": \"vai dalla persona\", \"avvicinati a una\npersona\", \"vai dalla bottiglia\" -> go_to.\n\"target\" e' il nome inglese, scritto esattamente come in CLASSI:\n  persona -> \"person\", sedia -> \"chair\", bottiglia -> \"bottle\",\n  tavolo -> \"dining table\", divano -> \"couch\", zaino -> \"backpack\"\nCLASSI:\n  airplane, apple, backpack, banana, baseball bat, baseball glove, bear, bed,\n  bench, bicycle, bird, boat, book, bottle, bowl, broccoli, bus, cake, car,\n  carrot, cat, cell phone, chair, clock, couch, cow, cup, dining table, dog,\n  donut, elephant, fire hydrant, fork, frisbee, giraffe, hair drier, handbag,\n  horse, hot dog, keyboard, kite, knife, laptop, microwave, motorcycle,\n  mouse, orange, oven, parking meter, person, pizza, potted plant,\n  refrigerator, remote, sandwich, scissors, sheep, sink, skateboard, skis,\n  snowboard, spoon, sports ball, stop sign, suitcase, surfboard, teddy bear,\n  tennis racket, tie, toaster, toilet, toothbrush, traffic light, train,\n  truck, tv, umbrella, vase, wine glass, zebra\n\nIl robot va sempre verso quello PIU' VICINO della classe.\nDistanza: \"fermati a N metri/centimetri da X\" -> thresh N in metri, anche se\npiccolo (dieci centimetri -> 0.1): il sistema lo alza da solo al minimo\nsicuro. Nessuna distanza detta -> niente thresh.\n\nVanno invece in \"unsupported\", con il testo originale, e SENZA go_to:\n- una cosa che non e' tra le CLASSI: porta, finestra, scala. Il muro davanti\n  resta guard \"wall\", mai go_to.\n- un individuo indicato per NOME o per RUOLO: \"vai da Marco\", \"vai dalla mia\n  collega\". Il robot riconosce la classe, non chi e' chi.\n- un esemplare SCELTO tra altri della stessa classe, con un numero ordinale,\n  un lato, un colore o \"l'altro\": \"la seconda sedia\", \"la persona a\n  sinistra\", \"la sedia rossa\". Il robot sa andare solo al piu' vicino, e\n  andarci al posto di quello scelto e' un errore.\n\nNON usare \"front_object\" per una cosa nominata. \"front_object\" misura la\ndistanza dall'ostacolo PIU' VICINO davanti e non sa che cosa sia: il robot si\nfermerebbe davanti a qualunque cosa capiti prima e la missione risulterebbe\nCOMPLETATA. \"front_object\" resta per l'ostacolo generico, non nominato:\n\"vai dritto e fermati prima dell'ostacolo\".\nNon sostituire go_to nemmeno con \"distance\" e una soglia indovinata, ne' con\n\"turn\" + \"straight\" per puntare il bersaglio.\n\nAZIONI NON ESPRIMIBILI:\nSe il comando chiede qualcosa che le primitive non possono fare (saltare,\nvolare, salire, afferrare, tornare indietro, seguire qualcuno, aspettare),\nNON fingere di averlo capito e NON sostituirlo con un movimento simile.\nElencalo in \"unsupported\" e produci il piano con la sola parte eseguibile.\nSe non resta nulla di eseguibile: {\"plan\":[],\"unsupported\":[\"...\"]}\n\nSe il comando e' ambiguo su una direzione o su una distanza, NON indovinare:\n{\"plan\":[],\"unsupported\":[\"ambiguo: <cosa manca>\"]}\n\nRispondi ESCLUSIVAMENTE con {\"plan\":[...],\"unsupported\":[...]}.\n\"unsupported\" e' sempre presente, lista vuota se non serve.\nNiente testo, niente markdown, niente spiegazioni.\n\nESEMPI:\n\ncomando: \"vai dritto, al muro gira a destra e avanza 2 metri\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"wall\"},{\"mode\":\"turn\",\"dir\":\"right\"},{\"mode\":\"straight\",\"guard\":\"distance\",\"thresh\":2.0}],\"unsupported\":[]}\n\ncomando: \"vai dritto, supera l'ostacolo e avanza 3 metri\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"distance\",\"thresh\":3.0}],\"unsupported\":[]}\n\ncomando: \"vai dritto e fermati a due metri dal muro\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"wall\",\"thresh\":2.0}],\"unsupported\":[]}\n\ncomando: \"vai dritto fino al muro, poi salta sopra la scatola e fermati\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"wall\"}],\"unsupported\":[\"saltare sopra la scatola\"]}\n\ncomando: \"gira e vai avanti un po'\"\nrisposta: {\"plan\":[],\"unsupported\":[\"ambiguo: direzione della svolta non specificata\",\"ambiguo: distanza non specificata\"]}\n\ncomando: \"vai avanti e fermati prima dell'ostacolo\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"front_object\",\"thresh\":1.0}],\"unsupported\":[]}\n\ncomando: \"raggiungi la sedia e fermati a un metro\"\nrisposta: {\"plan\":[{\"mode\":\"go_to\",\"target\":\"chair\",\"thresh\":1.0}],\"unsupported\":[]}\n\ncomando: \"vai verso la bottiglia e poi gira a destra\"\nrisposta: {\"plan\":[{\"mode\":\"go_to\",\"target\":\"bottle\"},{\"mode\":\"turn\",\"dir\":\"right\"}],\"unsupported\":[]}\n\ncomando: \"vai dalla porta\"\nrisposta: {\"plan\":[],\"unsupported\":[\"vai dalla porta\"]}\n\ncomando: \"fermati a dieci centimetri dalla persona\"\nrisposta: {\"plan\":[{\"mode\":\"go_to\",\"target\":\"person\",\"thresh\":0.1}],\"unsupported\":[]}\n\ncomando: \"fermati prima dell'ostacolo\"\nrisposta: {\"plan\":[{\"mode\":\"straight\",\"guard\":\"front_object\",\"thresh\":1.0}],\"unsupported\":[]}\n\ncomando: \"vai verso la sedia rossa\"\nrisposta: {\"plan\":[],\"unsupported\":[\"vai verso la sedia rossa\"]}\n\ncomando: \"vai dalla persona\"\nrisposta: {\"plan\":[{\"mode\":\"go_to\",\"target\":\"person\"}],\"unsupported\":[]}\n\ncomando: \"vai avanti, arrivato al muro fai la reto\"\n{\"plan\": [{\"mode\": \"straight\", \"guard\": \"wall\", \"thresh\": 2.0}, {\"mode\": \"reverse\", \"guard\": \"distance\", \"thresh\": 0.5}], \"unsupported\": []}\n\ncomando: \"vai indietro\"\n{\"plan\": [{\"mode\": \"reverse\", \"guard\": \"distance\", \"thresh\": 0.5}], \"unsupported\": []}\n\ncomando: \"fai la retro di 2m\"\n{\"plan\": [{\"mode\": \"reverse\", \"guard\": \"distance\", \"thresh\": 2}], \"unsupported\": []}\n\ncomando: \"vai da Marco\"\nrisposta: {\"plan\":[],\"unsupported\":[\"vai da Marco\"]}\n\ncomando: \"vai dritto, al muro gira a destra e avanza 2 metri\"\nrisposta:",
+        "prompt_chars": 8347,
+        "well_formed": true,
+        "system_prompt_chars": 8275,
+        "system_prompt_sha256": "84ab53aa1ea8024c18d7422ba030da4b427ec4d570b0dbe277f3045188c05039",
+        "command": "vai dritto, al muro gira a destra e avanza 2 metri",
+        "retry_feedback": null,
+        "occurrence": 1,
+        "is_retry": false
+      },
+      "response": {
+        "http_status": 200,
+        "error": null,
+        "model": "/home/alex/projects/llm/models/qwen2.5-3b-instruct-q5_k_m.gguf",
+        "stop_type": "eos",
+        "truncated": false,
+        "slot_id": 0,
+        "generation_settings": {
+          "seed": 4294967295,
+          "temperature": 0.0,
+          "dynatemp_range": 0.0,
+          "dynatemp_exponent": 1.0,
+          "top_k": 40,
+          "top_p": 0.949999988079071,
+          "min_p": 0.05000000074505806,
+          "top_n_sigma": -1.0,
+          "xtc_probability": 0.0,
+          "xtc_threshold": 0.10000000149011612,
+          "typical_p": 1.0,
+          "repeat_last_n": 64,
+          "repeat_penalty": 1.0,
+          "presence_penalty": 0.0,
+          "frequency_penalty": 0.0,
+          "dry_multiplier": 0.0,
+          "dry_base": 1.75,
+          "dry_allowed_length": 2,
+          "dry_penalty_last_n": 64,
+          "dry_sequence_breakers": [
+            "\n",
+            ":",
+            "\"",
+            "*"
+          ],
+          "mirostat": 0,
+          "mirostat_tau": 5.0,
+          "mirostat_eta": 0.10000000149011612,
+          "adaptive_target": -1.0,
+          "adaptive_decay": 0.8999999761581421,
+          "stop": [],
+          "max_tokens": 512,
+          "n_predict": 512,
+          "n_keep": 0,
+          "n_discard": 0,
+          "ignore_eos": false,
+          "stream": false,
+          "logit_bias": [],
+          "n_probs": 0,
+          "min_keep": 0,
+          "grammar": "array ::= \"[\" space ( value (\",\" space value)* )? space \"]\"\nboolean ::= (\"true\" | \"false\")\nchar ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\ndecimal-part ::= [0-9]{1,16}\nintegral-part ::= [0] | [1-9] [0-9]{0,15}\nnull ::= \"null\"\nnumber ::= (\"-\"? integral-part) (\".\" decimal-part)? ([eE] [-+]? integral-part)?\nobject ::= \"{\" space ( string \":\" space value (\",\" space string \":\" space value)* )? space \"}\"\nplan ::= \"[\" space (plan-item (\",\" space plan-item)*)? space \"]\"\nplan-item ::= object\nplan-kv ::= \"\\\"plan\\\"\" space \":\" space plan\nroot ::= \"{\" space plan-kv \",\" space unsupported-kv space \"}\"\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\nstring ::= \"\\\"\" char* \"\\\"\"\nunsupported ::= \"[\" space (string (\",\" space string)*)? space \"]\"\nunsupported-kv ::= \"\\\"unsupported\\\"\" space \":\" space unsupported\nvalue ::= object | array | string | number | boolean | null\n",
+          "grammar_lazy": false,
+          "grammar_triggers": [],
+          "preserved_tokens": [],
+          "chat_format": "Content-only",
+          "reasoning_format": "deepseek",
+          "reasoning_in_content": false,
+          "generation_prompt": "",
+          "samplers": [
+            "penalties",
+            "dry",
+            "top_n_sigma",
+            "top_k",
+            "typ_p",
+            "top_p",
+            "min_p",
+            "xtc",
+            "temperature"
+          ],
+          "speculative.types": "none",
+          "timings_per_token": false,
+          "post_sampling_probs": false,
+          "backend_sampling": false,
+          "lora": []
+        },
+        "unknown_keys": [
+          "index",
+          "tokens"
+        ]
+      },
+      "tokens": {
+        "evaluated": 2642,
+        "predicted": 39,
+        "cached": 2680
+      },
+      "timings": {
+        "prompt_n": 20,
+        "prompt_ms": 1374.0,
+        "prompt_per_second": 14.6,
+        "predicted_n": 39,
+        "predicted_ms": 6286.2,
+        "predicted_per_second": 6.0,
+        "server_ms": 7660.2,
+        "overhead_ms": 8.7,
+        "prompt_share": 0.1794,
+        "decode_share": 0.8206
+      },
+      "thought": {
+        "raw_output": "{\"plan\":[{\"mode\":\"straight\",\"guard\":\"wall\"},{\"mode\":\"turn\",\"dir\":\"right\"},{\"mode\":\"straight\",\"guard\":\"distance\",\"thresh\":2.0}],\"unsupported\":[]}",
+        "raw_chars": 144,
+        "raw_sha256": "abe9a9f4b2bef0dafb562097dcb8b65f00222fb2e740d1a95af2fc8a98e0d254",
+        "empty": false,
+        "json_valid": true,
+        "json_value_type": "dict",
+        "trailing_chars": 0,
+        "moves": 3,
+        "unsupported": 0,
+        "airlock": "accepted:3 moves"
+      },
+      "load": {
+        "n_predict_requested": 512,
+        "n_predict_applied": 512,
+        "tokens_cached": 2680,
+        "budget_used": 0.076,
+        "hit_token_limit": false,
+        "stop_type": "eos",
+        "truncated": false,
+        "eos": null,
+        "json_constrained": true,
+        "moves": 3
+      },
+      "memory": {
+        "t": 1795615554.4382997,
+        "at": "2026-11-25T15:05:54.438+01:00",
+        "kv_tokens": null,
+        "kv_capacity": 131072,
+        "kv_ratio": null,
+        "processing_slots": 1,
+        "vm_size_mb": 4537.5,
+        "rss_peak_mb": 3656.5,
+        "rss_mb": 3656.5
+      },
+      "warnings": []
+    }
+  ]
+}

@@ -17,7 +17,7 @@ Run standalone, from src/f1tenth_intelligence/llm:
     PYTHONPATH=$PWD:$PWD/../../f1tenth_behavior \
         python3 -m pytest test/test_llm_analytics.py -v
 
-83 tests. Run without f1tenth_behavior on the path and 81 pass: the two airlock
+91 tests. Run without f1tenth_behavior on the path and 89 pass: the two airlock
 verdicts (TestAirlock.test_accepts_an_intent_the_golden_fixture_says_translates
 and TestExecFile.test_the_airlock_verdict_lands_in_the_log) report
 "TranslatorOutputError: ... f1tenth_behavior is not importable", which is an
@@ -35,6 +35,13 @@ be fed back to the same flag), --exec lands one command per line in the format
 load_command_file() reads, both are named in report.md with a count and a
 sha256, and nothing is written when there is no folder (--no-events) or no input
 (idle recorder). One test runs the whole path through main().
+
+TestSystemPromptSnapshot is the other half of that input: system_prompt.txt
+lands beside the capture, hashing to the system_prompt_sha256 every exchange
+records. --exec-file copies the prompt file byte for byte before the first
+command; serve and --exec keep the prefix of the first real request once (a
+warm-up carries no prompt, a retry never replaces it), and --no-events writes
+nothing at all.
 """
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -876,6 +883,143 @@ class TestInputSnapshot:
         markdown = (run / 'report.md').read_text(encoding='utf-8')
         assert f'- exec file: {source}' in markdown
         assert '- input: `commands.txt`  (2 commands, sha256 `' in markdown
+
+
+class TestSystemPromptSnapshot:
+    """The prompt a run measured travels with the capture, hash-identical.
+
+    `system_prompt_sha256` is the comparability key that says two runs measured
+    the same system (benchmarks.md §0). A folder whose prompt is missing can
+    still show that hash but not the text behind it, so `--exec-file` copies the
+    prompt file before the first command and serve/--exec keep the prefix of
+    the first request.
+    """
+
+    def test_the_snapshot_sits_beside_the_capture(self):
+        assert (analytics.system_prompt_snapshot_path('run/events.jsonl')
+                == 'run/system_prompt.txt')
+        assert (analytics.system_prompt_snapshot_path('events.jsonl')
+                == 'system_prompt.txt')
+
+    def test_a_prompt_file_is_copied_byte_for_byte_and_hashes_the_same(
+            self, tmp_path):
+        prompt = tmp_path / 'prompt.txt'
+        prompt.write_bytes('PROMPT — vai dritto\nseconda riga\n'.encode('utf-8'))
+        text = prompt.read_text(encoding='utf-8')
+        fields = analytics.write_system_prompt_snapshot(
+            str(tmp_path / 'run' / 'events.jsonl'),
+            system_prompt=text, prompt_file=str(prompt))
+        copy = tmp_path / 'run' / 'system_prompt.txt'
+        assert fields['system_prompt_snapshot'] == str(copy)
+        assert fields['system_prompt_source'] == 'prompt-file'
+        # Byte for byte, so a prompt edit is a diff rather than a re-typing...
+        assert copy.read_bytes() == prompt.read_bytes()
+        # ...and the copy hashes to what every exchange records for the prompt.
+        assert fields['system_prompt_sha256'] == analytics._sha256(text)
+        assert hashlib.sha256(copy.read_bytes()).hexdigest() == analytics._sha256(text)
+
+    def test_a_request_prefix_is_written_as_it_was_sent(self, tmp_path):
+        fields = analytics.write_system_prompt_snapshot(
+            str(tmp_path / 'events.jsonl'), system_prompt='PROMPT\ncon\nrighe')
+        assert fields['system_prompt_source'] == 'request'
+        assert fields['system_prompt_sha256'] == analytics._sha256(
+            'PROMPT\ncon\nrighe')
+        assert (tmp_path / 'system_prompt.txt').read_text(
+            encoding='utf-8') == 'PROMPT\ncon\nrighe'
+
+    def test_nothing_to_write_or_nowhere_to_put_it(self, tmp_path):
+        # An idle recorder has no prompt; --no-events has no capture folder.
+        assert analytics.write_system_prompt_snapshot(
+            str(tmp_path / 'events.jsonl')) == {}
+        assert analytics.write_system_prompt_snapshot(
+            None, system_prompt='PROMPT') == {}
+        assert list(tmp_path.iterdir()) == []
+
+    def test_a_rerun_replaces_the_old_snapshot_rather_than_appending(
+            self, tmp_path):
+        target = str(tmp_path / 'events.jsonl')
+        analytics.write_system_prompt_snapshot(target, system_prompt='primo')
+        analytics.write_system_prompt_snapshot(target, system_prompt='secondo')
+        assert (tmp_path / 'system_prompt.txt').read_text(
+            encoding='utf-8') == 'secondo'
+
+
+    def test_the_proxy_keeps_the_prefix_of_the_first_real_request(self, tmp_path):
+        events = tmp_path / 'events.jsonl'
+        session = analytics.Session('http://127.0.0.1:8083', 'listen',
+                                    events_path=str(events))
+        snapshot = tmp_path / 'system_prompt.txt'
+        try:
+            # The warm-up is prompt `ciao`: it carries no system prompt at all.
+            session.add('/completion',
+                        json.dumps({'prompt': 'ciao', 'n_predict': 8}).encode(),
+                        200, _response(content='ok'), 120.0)
+            assert not snapshot.exists()
+            session.add('/completion', _request('vai dritto'), 200,
+                        _response(), 3000.0)
+            assert snapshot.read_text(encoding='utf-8') == 'SYSTEM PROMPT'
+            # A later exchange framed by a different prefix must not replace it:
+            # the first request is the one the whole run was measured with.
+            session.add('/completion',
+                        json.dumps({'prompt': _prompt('gira', system='ALTRO'),
+                                    'n_predict': 512}).encode(),
+                        200, _response(), 2900.0)
+        finally:
+            session.close()
+        assert snapshot.read_text(encoding='utf-8') == 'SYSTEM PROMPT'
+        assert session.system_prompt_written is True
+        # The events still carry their own hashes: the snapshot is side-car
+        # evidence, never a substitute for the per-exchange record.
+        assert session.records[1]['input']['system_prompt_sha256'] == (
+            analytics._sha256('SYSTEM PROMPT'))
+
+    def test_no_events_means_no_snapshot(self, tmp_path):
+        session = analytics.Session('http://127.0.0.1:8083', 'listen',
+                                    events_path=None)
+        try:
+            session.add('/completion', _request('vai'), 200, _response(), 3000.0)
+        finally:
+            session.close()
+        assert list(tmp_path.iterdir()) == []
+        assert session.system_prompt_path is None
+
+    def test_a_sweep_keeps_the_prompt_it_measured(self, tmp_path):
+        try:
+            system_prompt, filename = analytics.load_system_prompt(True)
+            prompt_file = pathlib.Path(analytics.prompt_file_path(filename))
+            prompt_bytes = prompt_file.read_bytes()
+        except (RuntimeError, OSError) as error:
+            pytest.skip(f'plan_translate unavailable here: {error}')
+        # A checkout that rewrote the line endings would make the copy hash
+        # differently from the prompt the node sent; the tool prefers the bytes
+        # it sent, and this test would say so instead of pretending otherwise.
+        assert b'\r' not in prompt_bytes
+        source = _write_commands(tmp_path, '# prova\nvai dritto\n', name='sweep.txt')
+        run = tmp_path / 'run'
+        run.mkdir()
+        code = analytics.main([
+            '--exec-file', str(source),
+            '--upstream', 'http://127.0.0.1:1',
+            '--listen', '127.0.0.1:0',
+            '--timeout', '2',
+            '--no-memory',
+            '--events', str(run / 'events.jsonl'),
+            '--out', str(run / 'report.json'),
+        ])
+        # Dead upstream: every line is recorded, nothing is fatal.
+        assert code == 1
+        snapshot = run / 'system_prompt.txt'
+        assert snapshot.read_bytes() == prompt_bytes
+        assert hashlib.sha256(snapshot.read_bytes()).hexdigest() == (
+            analytics._sha256(system_prompt))
+        payload = json.loads((run / 'report.json').read_text(encoding='utf-8'))
+        session = payload['session']
+        assert session['system_prompt_source'] == 'prompt-file'
+        assert session['system_prompt_sha256'] == analytics._sha256(system_prompt)
+        assert payload['exchanges'][0]['input']['system_prompt_sha256'] == (
+            session['system_prompt_sha256'])
+        markdown = (run / 'report.md').read_text(encoding='utf-8')
+        assert '- prompt snapshot: `system_prompt.txt`' in markdown
 
 
 class TestNodeCommand:

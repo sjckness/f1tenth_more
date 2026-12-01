@@ -1,5 +1,26 @@
 # Progress Log
 
+- **2026-12-01 (session 6) — the whole analytics branch is committed and pushed:** one commit on
+  `LLM_analytics` carries session 5 — `analytics_runs/` tracked (11 captures, 75 files, 6.1 MB) under
+  the reversed D-B (`_server/` scratch still ignored), the 50-command `commands.sample.txt` sweep
+  input shipping beside its `2026-11-28-50prompts` captures, and `benchmarks.md` + `planner.md` /
+  `llm/README.md` / `llm/memory.md` / `01-index.md`; validated offline before the commit —
+  `test_llm_analytics.py` **91/91** and `scripts/test_compare_reports.py` **8/8** (the two airlock
+  tests fail only when the ROS overlay is not sourced: `f1tenth_behavior` unimportable).
+
+- **2026-11-28 (session 5) — `analytics_runs/` is tracked (D-B reversed) and every capture carries its
+  prompt:** the package `.gitignore` now ignores only `analytics_runs/_server/`, so all 11 capture
+  folders (~6.1 MB) are staged in git, and `llm_analytics` writes `system_prompt.txt` beside
+  `--events` (prompt file's own bytes for `--exec-file`, first request's prefix otherwise, atomic,
+  once) that every older capture received as a hash-verified backfill; 8 new tests, **91/91 green**.
+
+- **2026-11-28 — `benchmarks.md`, the append-only thesis experiment log:** workspace-root
+  `benchmarks.md` now holds every thesis capture — comparability keys, host + `models.yaml` table, the
+  four experiment phases, an 11-row run ledger with the `Acc / Refused / SchemaErr` legend, the
+  50-command head-to-head including its 12 diverging positions, and per-run notes newest-first —
+  pre-populated from all 11 `analytics_runs/` folders; `planner.md` §8/§9 and `01-index.md` point to
+  it. Docs only.
+
 - **2026-11-25 (session 4) — second model registered, 2-model `compare` verified live:**
   `llama32_3b_instruct` added to `config/models.yaml` (`:8083`, `-c 16384` to stop the OOM its
   GGUF's 131072-token default caused) and one command,
@@ -74,23 +95,5 @@
   documents a default of 1.0 that exists in no layer) and one **BUG-01** recurrence;
   `reverse` got its first live evidence (2/2); `go_to` class mapping 3/5. Capture kept
   untracked (D-B) with a `NOTES.md` verdict table; `planner.md` §4/§6/§7/§8 updated.
-
-- **2026-11-13 — Markdown twin + BUG-01 filed (`2d72f0d7`):** `llm_analytics --out` now also
-  writes `<stem>.md` (metadata block + 7-column per-exchange table) in live and `--replay`
-  mode; 5 new tests → **76 passed**; NEXT-02 replayed without touching the live capture. The
-  replay exposed **BUG-01**: the schema rejections are a missing **`guard`**, not a missing
-  `thresh` (one row even invents a third phase), documented in the new `planner.md` §8 with fix
-  A′+B deliberately left unimplemented; old §8 Pointers → §9. Package `.gitignore` tracked for
-  the first time; `analytics_runs/` stays untracked (D-B).
-
-- **2026-11-12 — NEXT-02 closed (first live capture) + analytics runs made append-only:**
-  `llm_analytics` ran against a real `llama-server` for the first time (Qwen2.5-3B q5_k_m,
-  `:8083`) — 5/5 JSON-valid, 0 failures, 6.8 tok/s, proxy overhead 7.4 ms, cold prefill
-  54.7 s vs ~1.2 s warm, airlock 2 accepted / 3 rejected (model dropped required
-  `guard`/`thresh`; one unknown `go_to` target). Capture persisted **untracked** in
-  `llm/analytics_runs/NEXT-02-first-capture/` (D-B decided), `planner.md` §4 → `verified-live`,
-  §5 → Done, §7 new entry, `llm/memory.md` drift 7 corrected. New **`# ANALYTICS RUN PROTOCOL`**
-  in `.clinerules` plus `planner.md` §2.3/§2.4 make every trial write into its own dated
-  folder — motivated by `--events`/`--out` truncating by design. Next: NEXT-03.
 
 **Open items:** populate `03-decision-log.md` once a real design decision is made.

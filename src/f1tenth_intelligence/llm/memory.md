@@ -16,7 +16,12 @@ by design, run by source path. `load_command_file` skips blank and `#` lines onl
 interior of a line is sent verbatim, so a trailing comment becomes part of the command.
 Since 2026-11-18 (D-F) `llm_analytics` also copies whatever `--exec-file`/`--exec` it is
 given into the run folder as `commands.txt` before the first command is sent (byte for
-byte, so it can be handed back), and names it with a count and a sha256 in `report.md`.
+byte, so it can be handed back), and names it with a count and a sha256 in `report.md`;
+since 2026-11-28 it puts `system_prompt.txt` there too (the prompt file's own bytes for
+`--exec-file`, the first real request's prefix for serve/`--exec`), so the folder is
+self-describing: input, prompt, exchanges (the 11 older captures were backfilled that
+day, each only where its own recorded sha256 proved the copy). Captures are committed
+since that day (D-B reversed), and only `analytics_runs/_server/` stays ignored.
 `README.md` "End-to-end trial" is the only place the prerequisite order (env → upstream
 server → prompt → read) is written down. Since 2026-11-19 the operator entry point is
 `scripts/analytics.sh` (D-G): `up/status/down/probe` own the server (both `llama_server_*`
@@ -109,17 +114,21 @@ reassigned once from params before the warm-up wait.
    binary and `qwen2.5-3b-instruct-q5_k_m.gguf` live in `~/projects/llm/`, and `--exec-file` +
    `--airlock` are verified live (5 commands, 5/5 JSON-valid, 2 accepted / 3 rejected on a
    missing-`guard` model deviation). `--exec` is still unexercised live; go_to still unreliable
-   on hardware. Captures are kept untracked in `analytics_runs/<label>/` (decision D-B),
+   on hardware. Captures are **committed** in `analytics_runs/<label>/` since 2026-11-28 (D-B
+   reversed: only `_server/` stays ignored — PID, `current_model`, rotating log),
    currently `NEXT-02-first-capture/` and `2026-11-18-20_first_attempt/` (**20** commands:
    20/20 JSON-valid, 0 failures, 12 accepted / 8 rejected, but only 9/20 semantically right
    and 3 accepts silently wrong — the airlock is not an intent oracle). Since 2026-11-18
    (D-F) every run also writes `commands.txt` beside its `--events`, byte-identical for
    `--exec-file`, so a folder carries its own input; `2026-11-18-20_first_attempt/` was
-   retrofitted by hand before that existed.
+   retrofitted by hand before that existed. Since 2026-11-28 it also writes
+   `system_prompt.txt` — the prompt file's own bytes for `--exec-file`, the first real
+   request's prefix before `\ncomando:` for serve/`--exec` — whose sha256 matches the
+   `system_prompt_sha256` printed in `report.md` and recorded on every exchange.
 8. Standalone `pytest test/test_llm_analytics.py` needs `src/f1tenth_behavior` on `PYTHONPATH`.
    `translate()` validates through `mission_config`, so without it the golden-intent airlock test
    *fails* (`TranslatorOutputError: ... f1tenth_behavior is not importable`) rather than skipping:
-   81/83 unsourced, 83/83 from a sourced workspace (2026-11-18; both failures are the
+   89/91 unsourced, 91/91 from a sourced workspace (2026-11-28; both failures are the
    golden-intent airlock verdict, which needs `f1tenth_behavior` importable).
 9. **Toolchain trap, workspace-wide — worked around, not fixed.** setuptools 84.2.1 in
    `~/.local/lib/python3.12/site-packages` (a `pip --user` upgrade shadowing the distro's 68.1.2)
