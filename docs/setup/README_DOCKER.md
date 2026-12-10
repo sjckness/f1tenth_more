@@ -1,5 +1,7 @@
 # F1TENTH Docker Dev Environments
 
+> **Legacy (2026-12-10).** This page describes the Humble-era images (Ubuntu 22.04 + ROS 2 Humble). `main` is Jazzy only; the current image is `docker/orin/` ([docs/setup/orin_container.md](orin_container.md)). See [docker/README.md](../../docker/README.md).
+
 Two container configurations, both mirroring the Jetson Orin AGX software
 environment (**Ubuntu 22.04 + ROS 2 Humble**):
 

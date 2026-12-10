@@ -1,5 +1,7 @@
 # Running on Jetson AGX Thor (arm64)
 
+> **Legacy (2026-12-10).** This page describes the Humble-era images (Ubuntu 22.04 + ROS 2 Humble). `main` is Jazzy only; the current image is `docker/orin/` ([docs/setup/orin_container.md](orin_container.md)). See [docker/README.md](../../docker/README.md).
+
 The `f1tenth_jetson` container brings the f1tenth_more workspace up on a
 **Jetson AGX Thor running JetPack 7.2**. To match the rest of the workspace the
 container stays on **Ubuntu 22.04 + ROS 2 Humble** even though the Thor host is
