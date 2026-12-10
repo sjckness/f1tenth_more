@@ -76,7 +76,7 @@ line comes from a report in [docs/analysis/](docs/analysis/README.md).
 | LLM mission planner | 18 of 20 live commands right on the `go_to` set; 17 of 50 in the dry-run campaign |
 | Rust ports of the hot paths | Bit-identical to Python on x86; on the Orin (aarch64) the tolerance analysis is open, so the car runs Python |
 | Phone app and Telegram bot | Tested on linus only (the app against a pretend car, the bot against the sim), never on the car |
-| Isaac end-to-end test | 9 of 9 checks passed on linus, on the stack of October 2026 |
+| Isaac end-to-end test | 7 of 9 checks pass on linus on 2026-12-10 (9 of 9 in October 2026); the two failures are in [B4](#b4-the-end-to-end-test) |
 
 **Off by default** (`src/f1tenth_params/config/stack_params.yaml`)
 
@@ -119,7 +119,7 @@ tool `tools/mpc_model_check.py`; no node needs it.
 
 Every "Expected output" block below is real output, captured on 2026-12-10 on
 linus (Ubuntu 24.04.4, 8 cores) from a fresh clone in a clean shell, shortened
-with `...`; a `TODO(andreas)` block is one that could not be captured there.
+with `...`; where a step has no output block, the text says why.
 Paths are shown as `~/f1tenth_more`. Your times will differ.
 
 ### A1. Install ROS 2 Jazzy
@@ -437,10 +437,19 @@ are replaced by Isaac Sim, every node runs on `/clock`, and
 
 You need Path A, an NVIDIA GPU, at least 25 GB free on `/` (the script refuses
 below that) and the Isaac workspace: the
-[isaac_ws](https://github.com/sjckness/isaac_ws) repo, branch `f1tenth`,
-checked out at `~/isaac_ws` (or set `ISAAC_WS`). **`isaac_ws` is a private
-repo**: you cannot clone it without an invitation from the team. Without it,
-path B stops here.
+[isaac_ws](https://github.com/sjckness/isaac_ws) repo, branch `mpc-tuning`,
+at `~/isaac_ws`. **`isaac_ws` is a private repo**: you cannot clone it without
+an invitation from the team. Without it, path B stops here.
+
+```bash
+git clone -b mpc-tuning https://github.com/sjckness/isaac_ws.git ~/isaac_ws
+```
+
+- It must be at `~/isaac_ws` (a symlink there works). `ISAAC_WS` alone is not
+  enough: the container mounts `~/isaac_ws` whatever `ISAAC_WS` says.
+- `mpc-tuning` is the branch linus runs (74b07dd, the outputs below). Older
+  docs and `sim_isaac.sh --help` name a branch `f1tenth`: it exists only on
+  linus, not on GitHub, and `mpc-tuning` contains it.
 
 ### B1. Start Isaac and the stack on one machine
 
@@ -448,12 +457,32 @@ path B stops here.
 scripts/sim/sim_isaac.sh all --scene base_room          # add --gui to see the Isaac window
 ```
 
-Isaac takes 20-70 s before it publishes `/clock`; the stack waits up to 30 s
-for it, then launches. Ctrl+C stops both.
+`all` starts Isaac in the background, waits up to 300 s for `/clock`, then
+launches the stack. On linus `/clock` came after 30 s to 4 min (2026-12-10).
+Ctrl+C stops both.
+
+Expected output (2026-12-10, linus):
 
 ```
-TODO(andreas): incollare output (le ultime righe con lo stack pronto; su linus ~/isaac_ws non esiste al 2026-12-10)
+[sim_isaac 14:14:21] disk: 21 GB free on /
+[sim_isaac 14:14:21] GPU: NVIDIA GeForce RTX 3080, 1328 MiB, 10240 MiB (used, total)
+[sim_isaac 14:14:23] Discovery Server 127.0.0.1:11811 (pid 739899)
+== Isaac Sim (background; log /tmp/sim_isaac.7X99Zv/isaac.log) ==
+...
+[sim_isaac 14:14:23] waiting up to 300s for /clock (domain 42, Discovery Server 127.0.0.1:11811) ...
+[sim_isaac 14:18:20] /clock received:  sec: 0
+...
+[component_supervisor_node-2] [INFO] [...] [component_supervisor_node]: [component_supervisor] planner_controller_mode: corridor_mpc
+...
+[component_supervisor_node-2] [INFO] [...] [component_supervisor_node]: [component_supervisor] Started 'behavior': ros2 launch f1tenth_bringup sim_component.launch.py ...
+[component_supervisor_node-2] [INFO] [...] [component_supervisor_node]: [component_supervisor] Started 'hardware': ros2 launch f1tenth_bringup sim_component.launch.py ...
 ```
+
+The components log to their own files (`~/.ros/log/`), so the terminal goes
+quiet after the `Started` lines: that is the stack running. On Ctrl+C,
+`fastdds_discovery_server` prints a `KeyboardInterrupt` traceback and the
+supervisor is escalated to SIGTERM after 5 s; both are normal, and the script
+ends with `stopping Isaac Sim (docker stop f1t_isaac)`.
 
 ![The base_room scene, campaign layout](docs/readme/img/isaac_base_room.jpg)
 
@@ -464,6 +493,10 @@ the Isaac window.*
 
 - If instead `sim_isaac.sh` stops on free disk space: free space on `/` or set
   `F1T_SIM_MIN_FREE_GB` (Isaac really needs the room).
+- If instead you see `/bin/bash: /home/isaac_ws/launch.sh: No such file or
+  directory`: `isaac_ws` is not at `~/isaac_ws`. Docker has then created an
+  empty, root-owned `~/isaac_ws` (and `~/dev_ws/f1tenth_more`): remove them
+  with `sudo rmdir`, then clone or symlink `isaac_ws` there.
 - Scenes, layouts, the two-machine setup: `scripts/sim/sim_isaac.sh --help`.
 
 ### B2. A shell that sees the simulated stack
@@ -471,6 +504,24 @@ the Isaac window.*
 ```bash
 scripts/sim/sim_isaac.sh shell
 ros2 topic list | head
+```
+
+Expected output (2026-12-10, linus; 169 topics in all):
+
+```
+== ROS env (net local, domain 42, Discovery Server 127.0.0.1:11811, super client) ==
+FASTRTPS_DEFAULT_PROFILES_FILE=~/f1tenth_more/src/f1tenth_bringup/config/sim/dds/local.xml
+...
+/ackermann_drive
+/bond
+/bt/allow_reverse
+/calibration_drive
+/camera/camera_info
+/camera/detection_masks
+/camera/detections
+/camera/detections_3d
+/camera/image_annotated
+/camera/image_raw
 ```
 
 A plain shell does not see the sim's graph (it uses its own domain and DDS
@@ -494,12 +545,51 @@ tools/e2e_test.sh
 It starts Isaac and the stack, checks graph, topic rates, TF, perception
 against ground truth, a 2 m mission, a reset and a go-to-person mission, then
 stops everything and writes `output/jazzy_port/e2e/summary.md`. Exit code 0
-means every step passed (9 of 9 on linus in October 2026, see
-[simulation](docs/analysis/simulation/README.md)).
+means every step passed. It needs the pip packages of A4 on `PYTHONPATH`, like
+every stack run. It took 3.5 min on linus. The default output folder also holds
+the October 2026 results, tracked in git: afterwards, `git checkout --
+output/jazzy_port/e2e` puts them back (or pass `--out` another folder).
+
+Expected output (2026-12-10, linus, the code of `main` 401004a1, `isaac_ws`
+`mpc-tuning` 74b07dd; exit code 1):
 
 ```
-TODO(andreas): incollare output (riepilogo finale di tools/e2e_test.sh)
+[e2e 14:30:41] starting: scripts/sim/sim_isaac.sh all --scene base_room  (log ~/f1tenth_more/output/jazzy_port/e2e/sim_isaac.log)
+[e2e 14:31:08] stack launched (/clock at 14:31:05); waiting for /odometry/filtered and detector warm-up
+[e2e 14:31:45] step 1_up: PASS
+[e2e 14:31:54] step 2_graph: FAIL
+[e2e 14:32:15] step 3_hz: PASS
+[e2e 14:32:26] step 4_tf: PASS
+[e2e 14:32:42] step 5_perception: PASS
+[e2e 14:33:09] step 6_mission: FAIL
+[e2e 14:33:24] step 7_reset: PASS
+[e2e 14:33:33] step 8_person: PASS
+[e2e 14:33:55] step 9_perf: PASS
+[e2e 14:33:55] stopping sim_isaac.sh (SIGTERM -> its cleanup stops the stack, Isaac, the Discovery Server)
+[e2e 14:34:05] clean: no Isaac container, no ROS process left
+...
 ```
+
+7 of 9 on 2026-12-10 (9 of 9 in October 2026, see
+[simulation](docs/analysis/simulation/README.md)). The two failures are known
+and are not your machine; each step's details are in
+`output/jazzy_port/e2e/results.jsonl`:
+
+- `2_graph`: the topics `/sim/scenario` and `/sim/scenario_go` have no
+  publisher. Isaac's `mpc-tuning` branch subscribes to them for the MPC tuning
+  harness (`scripts/sim/isaac_tuning/`), which is not running here; the
+  check's list of allowed missing topics predates them.
+- `6_mission`: the 2 m mission completes (2.03 m by ground truth, the
+  tolerance is 0.25 m), but the check also wants `/slam/pose` updates during
+  the drive and gets none.
+
+- If instead `5_perception` and `8_person` fail too, and
+  `output/jazzy_port/e2e/results.jsonl` shows `person_2d` with `n: 0`: YOLO is
+  not running. Without the A4 packages on `PYTHONPATH` the detector starts
+  anyway, logs `Failed to import Ultralytics/torch: No module named
+  'ultralytics' — falling back to passthrough mode` (in
+  `~/.ros/log/python3_<pid>_*.log`) and publishes empty detections. Seen on
+  2026-12-10 from a shell without the venv: 4 of 9.
 
 ## Path C: the real car
 
@@ -650,9 +740,65 @@ current value as soon as you subscribe) carries `state`, `json_path` and
 reached) or `ABORTED` (timeout or abort). Per-move results (distance commanded
 vs actual, duration, stop reason) come on `/mission/move_outcome`.
 
+Expected output, in the sim (2026-12-10, linus). The two `echo` commands ran
+in other shells, started before `start_mission`:
+
 ```
-TODO(andreas): incollare output (load, start e /mission/status durante e dopo la missione; in sim va bene)
+$ ros2 service call /mission/load_mission f1tenth_messages/srv/LoadMission "{path: '$M'}"
+requester: making request: f1tenth_messages.srv.LoadMission_Request(path='~/f1tenth_more/install/f1tenth_behavior/share/f1tenth_behavior/missions/drive_test_straight_2m.json')
+
+response:
+f1tenth_messages.srv.LoadMission_Response(success=True, message="loaded 'drive_test_straight_2m', 1 moves")
+
+$ ros2 service call /mission/start_mission std_srvs/srv/Trigger
+requester: making request: std_srvs.srv.Trigger_Request()
+
+response:
+std_srvs.srv.Trigger_Response(success=True, message="started 'drive_test_straight_2m'")
+
+$ ros2 topic echo /mission/status --field state
+COMPLETE
+---
+LOADED
+---
+RUNNING
+---
+COMPLETE
+---
+
+$ ros2 topic echo /mission/move_outcome
+header:
+  stamp:
+    sec: 241
+    nanosec: 600000000
+  frame_id: ''
+mission_id: drive_test_straight_2m
+move_id: move_0_straight
+move_type: drive
+stop_reason: stop_condition:distance_reached
+...
+duration_s: 5.511969566345215
+commanded: .nan
+actual: .nan
+...
+note: drive moves are not scored this pass -- see module docstring
+---
 ```
+
+This was the second mission of the session (after a reset), so the status
+echo first prints the latched `COMPLETE` of the one before; on a fresh stack
+the first value is `IDLE`. `/mission/move_outcome` is published once, when a
+move ends, and is not latched: subscribe before you start the mission. `drive` moves are not scored
+yet, hence the `.nan`.
+
+- If instead `ros2 topic echo /mission/status` prints `does not appear to be
+  published yet` and `Could not determine the type`: the shell has not
+  discovered the topic yet (seen right after `sim_isaac.sh shell` started).
+  Wait a few seconds and run it again, or name the type and the QoS:
+  `ros2 topic echo --qos-durability transient_local --qos-reliability reliable /mission/status f1tenth_messages/msg/MissionStatus`.
+- A second mission starts from wherever the car stopped. In the sim, put the
+  car back first: `scripts/sim/sim_isaac.sh reset`
+  (`reset #1: car and person at start poses`).
 
 - If instead `start_mission` refuses: the BT's preflight checks that the nodes
   a mission needs are up, including the node of the selected
@@ -723,6 +869,9 @@ nothing.
 | `docker build` on the Orin fails with `network bridge not found`; a container has no network | The Orin's kernel has no bridge network | `--network=host` / `--network host` always (CLAUDE.md, "Orin Docker") |
 | `sequence size exceeds remaining buffer`, or `load_mission` ENOENT, with the LLM planner on the car | `llm_planner_node` run from the host instead of the container | `scripts/orin/container_shell.sh llm "..."` |
 | `rosdep`: `Cannot locate rosdep definition for [ament_python]` | `ament_python` is not a rosdep key | Harmless with `-r` |
+| The camera image has no boxes; no person is ever detected; `/camera/detections_3d` stays at 0 Hz | The pip packages of A4 are not on `PYTHONPATH`: `yolo_detector_node` logs `No module named 'ultralytics' — falling back to passthrough mode` and keeps running | Export the venv's `site-packages` in `PYTHONPATH` (A4), restart the stack |
+| `/bin/bash: /home/isaac_ws/launch.sh: No such file or directory` when Isaac starts | `isaac_ws` is not at `~/isaac_ws` (`ISAAC_WS` alone is not enough); docker created an empty root-owned `~/isaac_ws` | `sudo rmdir ~/isaac_ws`, then clone or symlink `isaac_ws` there (Path B) |
+| `ros2 topic echo /mission/status`: `Could not determine the type for the passed topic` | The shell has not discovered the topic yet | Wait a few seconds and retry, or give the type: `ros2 topic echo --qos-durability transient_local --qos-reliability reliable /mission/status f1tenth_messages/msg/MissionStatus` |
 
 CLAUDE.md holds the long form of most of these, with the incidents behind them.
 

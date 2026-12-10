@@ -59,8 +59,12 @@ and run a second checkout from a clean shell (CLAUDE.md, "Thor").
 ## Isaac Sim
 
 The Isaac side is the [isaac_ws](https://github.com/sjckness/isaac_ws) repo,
-branch `f1tenth`, checked out at `~/isaac_ws` (override with `ISAAC_WS`). **The
-repo is private**: ask for an invitation. `sim_isaac.sh` refuses to start Isaac
+branch `mpc-tuning`, checked out at `~/isaac_ws` (a symlink there works;
+`ISAAC_WS` alone does not, because `.devcontainer/docker-compose.yaml` mounts
+`~/isaac_ws`). **The repo is private**: ask for an invitation. On linus the
+checkout is `~/code/ws/isaac`: link it with `ln -s ~/code/ws/isaac ~/isaac_ws`.
+The `f1tenth` branch that `sim_isaac.sh --help` names exists only on linus;
+`mpc-tuning` contains it. `sim_isaac.sh` refuses to start Isaac
 with less than 25 GB free on `/` (`F1T_SIM_MIN_FREE_GB`).
 
 ```bash
