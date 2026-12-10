@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/readme/img/cover.jpg" alt="f1tenth_more: the simulated F1TENTH car in Isaac Sim" width="100%"></p>
 
-<p align="center">Ubuntu 24.04 &nbsp;|&nbsp; ROS 2 Jazzy &nbsp;|&nbsp; Jetson AGX Orin &nbsp;|&nbsp; Isaac Sim 5.1 &nbsp;|&nbsp; <a href="LICENSE">MIT</a></p>
+<p align="center">Ubuntu 24.04 &nbsp;|&nbsp; ROS 2 Jazzy &nbsp;|&nbsp; Jetson AGX Orin &nbsp;|&nbsp; Isaac Sim 5.1 &nbsp;|&nbsp; <a href="LICENSE">Apache 2.0</a></p>
 
 # f1tenth_more
 
@@ -1130,4 +1130,5 @@ What each one holds: [docs/branches.md](docs/branches.md).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Apache 2.0, see [LICENSE](LICENSE). The code this repository started from
+(F1TENTH Autonomous Racing Community) is MIT: its notice is in [NOTICE](NOTICE).
