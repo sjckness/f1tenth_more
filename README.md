@@ -1,3 +1,7 @@
+<p align="center"><img src="docs/readme/img/cover.jpg" alt="f1tenth_more: the simulated F1TENTH car in Isaac Sim" width="100%"></p>
+
+<p align="center">Ubuntu 24.04 &nbsp;|&nbsp; ROS 2 Jazzy &nbsp;|&nbsp; Jetson AGX Orin &nbsp;|&nbsp; Isaac Sim 5.1 &nbsp;|&nbsp; <a href="LICENSE">MIT</a></p>
+
 # f1tenth_more
 
 ROS 2 Jazzy software for a 1/10-scale F1TENTH car that drives scripted
@@ -14,8 +18,6 @@ simulated car in NVIDIA Isaac Sim.
 *The stack driving the simulated car through a room with moving obstacles: six
 frames of Isaac Sim run D03, seen from a spectator camera. From
 [mpc-control/2026-11-18_mpc-dodge](docs/analysis/mpc-control/2026-11-18_mpc-dodge/report.md).*
-
-<!-- TODO(andreas): docs/readme/img/car_photo.png, a labelled photo of the car (docs/readme/SCREENSHOTS_TODO.md) -->
 
 ```
 sensors      Hokuyo LiDAR /scan        ZED 2 RGB + depth          VESC odometry + IMU
@@ -166,9 +168,8 @@ rosdep install --from-paths src --ignore-src -r -y
 This asks for your sudo password and installs the missing `ros-jazzy-*` and
 Python apt packages.
 
-```
-TODO(andreas): incollare output (rosdep install su una macchina pulita; su linus serve la password di sudo)
-```
+(Output not captured for this README: it needs sudo on a clean machine. It
+ends with `#All required rosdeps installed successfully`.)
 
 Check afterwards with `rosdep check --from-paths src --ignore-src -r`. Every
 Python package of the repo prints one harmless error, because their
@@ -454,10 +455,12 @@ for it, then launches. Ctrl+C stops both.
 TODO(andreas): incollare output (le ultime righe con lo stack pronto; su linus ~/isaac_ws non esiste al 2026-12-10)
 ```
 
-<!-- TODO(andreas): docs/readme/img/isaac_base_room.png (docs/readme/SCREENSHOTS_TODO.md) -->
-*Expected view with `--gui`: the `base_room` scene with the car at its start
-pose and the obstacles of the `campaign` layout (image to come:
-`docs/readme/img/isaac_base_room.png`).*
+![The base_room scene, campaign layout](docs/readme/img/isaac_base_room.jpg)
+
+*The `base_room` scene (6 x 6 m) with the `campaign` layout: the car at its
+start pose, the plant and the person. A spectator camera above the corner
+(`--set scene.spectator.enabled=true`); with `--gui` you get the same scene in
+the Isaac window.*
 
 - If instead `sim_isaac.sh` stops on free disk space: free space on `/` or set
   `F1T_SIM_MIN_FREE_GB` (Isaac really needs the room).
@@ -478,11 +481,9 @@ profile); `shell` gives you one that does.
 Connect Foxglove to `ws://localhost:8765` ([Foxglove](#foxglove)), then run
 [your first mission](#your-first-mission) from the `sim_isaac.sh shell`.
 
-<!-- TODO(andreas): docs/readme/img/foxglove_sim.png (docs/readme/SCREENSHOTS_TODO.md) -->
-*Expected view: the layout `docs/readme/foxglove_layout.json` during the
-mission, with the scan, the map and the corridor in 3D, the annotated camera
-image, the costmap, `/mission/status` at `RUNNING` (image to come:
-`docs/readme/img/foxglove_sim.png`).*
+With the layout `docs/readme/foxglove_layout.json` you should see, during the
+mission: the scan, the map and the corridor in 3D, the annotated camera image,
+the costmap, and `/mission/status` at `RUNNING`.
 
 ### B4. The end-to-end test
 
@@ -522,8 +523,6 @@ Read this before the car is powered.
 - **The Orin is read-only.** Never edit files on it. Changes go through linus
   and `tools/f1t` (CLAUDE.md, "Orin Docker").
 
-<!-- TODO(andreas): docs/readme/img/safety_rc_switch.png (docs/readme/SCREENSHOTS_TODO.md) -->
-
 ### C1. Which image is on the car (from linus)
 
 ```bash
@@ -550,9 +549,12 @@ scripts/orin/stack_live.sh        # the full stack, live sensors, foxglove_bridg
 2026-10-26), prints the Foxglove URLs (LAN and Tailscale) and checks the
 battery against `min_battery_voltage` (10.8 V).
 
-```
-TODO(andreas): incollare output (preflight.sh, container_up.sh, stack_live.sh su un giro reale)
-```
+(Output not captured for this README: it needs the car. What to look for:
+`preflight.sh` prints one `PASS` or `FAIL` line each for the ZED, the LiDAR
+and the VESC, and a `FAIL` line says what to check; `container_up.sh` ends with
+`Container is up, stack NOT started (autostart=none)`; `stack_live.sh` ends
+with the battery reading, and prints `>>> BELOW min_battery_voltage ... <<<`
+if the pack is low.)
 
 - If instead `preflight.sh` fails on the ZED: it is missing or on a USB2 port
   (480M). Plug it into a USB3 port; the SDK misbehaves silently on USB2.
@@ -564,10 +566,8 @@ TODO(andreas): incollare output (preflight.sh, container_up.sh, stack_live.sh su
 Open the URL that `stack_live.sh` printed (port 8765) from your laptop, with
 the layout `docs/readme/foxglove_layout.json` ([Foxglove](#foxglove)).
 
-<!-- TODO(andreas): docs/readme/img/foxglove_car.png (docs/readme/SCREENSHOTS_TODO.md) -->
-*Expected view: the real scan in 3D, the ZED image annotated by YOLO,
-`/mission/status` at `IDLE`, the battery above 11 V (image to come:
-`docs/readme/img/foxglove_car.png`).*
+You should see the real scan in 3D, the ZED image annotated by YOLO,
+`/mission/status` at `IDLE` and the battery above 11 V.
 
 ### C4. Drive with the joystick
 
@@ -592,9 +592,9 @@ scripts/orin/stack_stop.sh        # stops the stack (SIGINT, like Ctrl-C); conta
 scripts/orin/container_down.sh    # container -> native, verified
 ```
 
-```
-TODO(andreas): incollare output (stack_stop.sh e container_down.sh)
-```
+(Output not captured for this README: it needs the car. Both scripts end with
+a status section, `== status ==` and `== status (verify) ==`: read it to
+confirm that the stack, then the container, are down.)
 
 More on the container, `f1tenth_ctl`, the phone app and the LLM planner on the
 car: [docs/setup/orin_container.md](docs/setup/orin_container.md).
@@ -975,7 +975,7 @@ What each one holds: [docs/branches.md](docs/branches.md).
 | The Jazzy port: decisions, per-package results, Isaac sim mode | [platform/2026-10-16_jazzy-campaign-port](docs/analysis/platform/2026-10-16_jazzy-campaign-port/report.md) |
 | `main-jazzy` build and test results (2026-10-23) | [platform/2026-10-23_main-jazzy-phase1](docs/analysis/platform/2026-10-23_main-jazzy-phase1/report.md) |
 | What the Humble `main` was made of, the bug backlog | [output/consolidation/report.md](output/consolidation/report.md), [known_bugs.md](output/consolidation/known_bugs.md) |
-| Screenshots and outputs still to add to this README | [docs/readme/SCREENSHOTS_TODO.md](docs/readme/SCREENSHOTS_TODO.md) |
+| Where this README's images come from | [docs/readme/README.md](docs/readme/README.md) |
 | Project log | [docs/history/LOG.md](docs/history/LOG.md) |
 | Workspace gotchas (DDS, rebuilds, Docker on the Orin) | [CLAUDE.md](CLAUDE.md) |
 
