@@ -1,0 +1,292 @@
+{
+  "configById": {
+    "3D!f1t_scene": {
+      "cameraState": {
+        "perspective": false,
+        "distance": 14,
+        "phi": 0.001,
+        "thetaOffset": 90,
+        "targetOffset": [
+          2,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "followTf": "base_link",
+      "scene": {
+        "enableStats": false,
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0.5
+        }
+      },
+      "transforms": {},
+      "topics": {
+        "/robot_description": {
+          "visible": true
+        },
+        "/slam/map": {
+          "visible": true,
+          "colorMode": "map",
+          "alpha": 0.6
+        },
+        "/viz/scan": {
+          "visible": true,
+          "colorField": "range",
+          "colorMode": "colormap",
+          "colorMap": "turbo",
+          "pointSize": 4
+        },
+        "/viz/mpc/corridor_markers": {
+          "visible": true
+        },
+        "/costmap/semantic_markers": {
+          "visible": true
+        },
+        "/perception/walls/markers": {
+          "visible": true
+        },
+        "/viz/walls": {
+          "visible": false
+        },
+        "/viz/doors": {
+          "visible": false
+        }
+      },
+      "layers": {
+        "grid": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid",
+          "instanceId": "grid",
+          "layerId": "foxglove.Grid",
+          "size": 10,
+          "divisions": 10,
+          "lineWidth": 1,
+          "color": "#248eff40",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {}
+    },
+    "Image!f1t_yolo": {
+      "cameraState": {
+        "perspective": false,
+        "distance": 14,
+        "phi": 0.001,
+        "thetaOffset": 90,
+        "targetOffset": [
+          2,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {
+        "imageTopic": "/viz/camera/image_annotated/compressed"
+      }
+    },
+    "Image!f1t_costmap": {
+      "cameraState": {
+        "perspective": false,
+        "distance": 14,
+        "phi": 0.001,
+        "thetaOffset": 90,
+        "targetOffset": [
+          2,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {
+        "imageTopic": "/viz/costmap/visualization/compressed"
+      }
+    },
+    "RawMessages!f1t_mission": {
+      "diffEnabled": false,
+      "diffMethod": "custom",
+      "diffTopicPath": "",
+      "showFullMessageForDiff": false,
+      "topicPath": "/mission/status",
+      "fontSize": 12
+    },
+    "RawMessages!f1t_outcome": {
+      "diffEnabled": false,
+      "diffMethod": "custom",
+      "diffTopicPath": "",
+      "showFullMessageForDiff": false,
+      "topicPath": "/mission/move_outcome",
+      "fontSize": 12
+    },
+    "Plot!f1t_battery": {
+      "paths": [
+        {
+          "value": "/viz/sensors/core.state.voltage_input",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "battery [V] (VESC input)"
+        }
+      ],
+      "minYValue": 10,
+      "maxYValue": 13,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "followingViewWidth": 60
+    },
+    "Plot!f1t_drive": {
+      "paths": [
+        {
+          "value": "/viz/drive.drive.speed",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "/drive speed [m/s]"
+        },
+        {
+          "value": "/viz/drive.drive.steering_angle",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "/drive steering [rad]"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "sidebarDimension": 240,
+      "followingViewWidth": 30
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "splitPercentage": 55,
+    "first": "3D!f1t_scene",
+    "second": {
+      "direction": "column",
+      "splitPercentage": 55,
+      "first": {
+        "direction": "row",
+        "splitPercentage": 55,
+        "first": "Image!f1t_yolo",
+        "second": "Image!f1t_costmap"
+      },
+      "second": {
+        "direction": "row",
+        "splitPercentage": 50,
+        "first": {
+          "direction": "column",
+          "splitPercentage": 50,
+          "first": "RawMessages!f1t_mission",
+          "second": "RawMessages!f1t_outcome"
+        },
+        "second": {
+          "direction": "column",
+          "splitPercentage": 50,
+          "first": "Plot!f1t_battery",
+          "second": "Plot!f1t_drive"
+        }
+      }
+    }
+  }
+}
