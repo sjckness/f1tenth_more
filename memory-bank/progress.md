@@ -1,5 +1,9 @@
 # Progress Log
 
+- **2026-12-11 — `LLM_analytics` synced to `2afbda3f` (+3 commits) and all six pinned submodules
+  re-cloned** (ff-pull `19c63179..2afbda3f`; 91/91 + 8/8 offline tests green); `build/`/`install/`
+  are absent on this host, so run `scripts/colcon_build.sh` before anything ROS-side.
+
 - **2026-12-01 (session 6) — session-5 analytics work committed and pushed to `LLM_analytics`:** commit
   `3a374b06` (85 files, +40,932/−106) puts all 11 `analytics_runs/` captures in git (D-B reversed,
   `_server/` still ignored), ships the 50-command sweep input beside its runs, and adds `benchmarks.md`
@@ -71,12 +75,5 @@
   untouched (**83/83** tests from a sourced shell); validated live end to end
   (`up → status → probe → one → -2 → replay → last → sweep → down`) with 4 real defects fixed on
   the way; `node`/`live`/`idle` need the full stack and stay unexercised.
-
-- **2026-11-18 (session 2) — every capture now carries its own input (`commands.txt`, D-F):**
-  `llm_analytics` copies the run's commands beside `--events` before the first one goes out
-  (`--exec-file` byte for byte, `--exec` one per line), names it in `report.md` (`- input:`,
-  count + sha256) and the console, and treats a failed copy as a warning; 7 new tests →
-  **83 passed**, `2026-11-18-20_first_attempt` retrofitted and verified against its
-  `events.jsonl`, and the old "never copied into the run folder" rule purged from the docs.
 
 **Open items:** populate `03-decision-log.md` once a real design decision is made.
