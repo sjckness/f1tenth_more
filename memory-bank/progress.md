@@ -1,5 +1,14 @@
 # Progress Log
 
+- **2026-12-11 (session 3) — `planner.md` split by lifetime.** It was 1106 lines doing eight
+  jobs; it is now `planner.md` (327 lines: backlog §1, decisions §2, bugs + rulings §3,
+  pointers §4), `planner_log.md` (the old §9, byte-identical, append-only) and
+  `docs/instrument.md` (the old §1/§2/§4). Old §3 dropped into `pipeline.md`, whose §4 gained
+  the five RESULT statuses first so nothing was lost. Renumbered §5→§1, §6→§2, §7→§3, every
+  live pointer updated in the same commit, log entries and their historical references
+  untouched. Verified: log body byte-identical, 954 old lines accounted for, all bare `§N`
+  references resolve. Commit `116c5c58`.
+
 - **2026-12-11 (session 2) — grading is part of `scripts/analytics.sh`.** A `grade` reading
   mode beside `replay` (0 all correct, 1 some wrong, 3 no key) plus an automatic hook after
   `one`/`sweep`/`node`/`live`/`idle` and each `compare` arm, so the correctness number lands

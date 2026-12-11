@@ -28,6 +28,28 @@
 "§7" there is this log (now §9), "§8" is the bug register (now §7), "§9" is the set of
 pointers (now §8). No entry text was rewritten when the log moved to the end of the file.*
 
+### 2026-12-11 (session 3) — `planner.md` split by lifetime (plan / instrument / log)
+
+- **Why:** one file, 1106 lines, eight jobs. Reaching the backlog meant scrolling past 431 lines
+  of history, and the same question — "where do I read about X?" — had three answers.
+- **The split:** `planner.md` (327 lines) keeps what *changes* — §0, backlog §1, decisions §2,
+  bugs + rulings §3, pointers §4. `planner_log.md` keeps what *happened* — the old §9, moved as
+  one block. `docs/instrument.md` keeps what the *tool does* — old §1, §2 and §4, with §4
+  renumbered §3.
+- **Dropped, not moved:** old §3, the pipeline summary, because `pipeline.md` owns it. Its five
+  `RESULT` statuses were added to `pipeline.md` §4 *first*, so the drop lost nothing.
+- **Renumbering:** old §5→§1, §6→§2, §7→§3. Every **live** pointer was updated in the same commit
+  — `AGENTS.md`, `structure.md`, `benchmarks.md`, `memory-bank/{01-index,03-decision-log}.md`,
+  `.opencode/commands/log-session.md`, the `models.yaml` comment. References *inside* log entries
+  were left alone: the old→new map is at the top of this file.
+- **Verified, not assumed:** the log body is byte-identical to the old §9 block; all 954
+  non-blank lines of the old file are accounted for (61 differ, each a deliberate rename, moved
+  pointer or updated reference); every bare `§N` reference in the new files resolves to a
+  section that exists.
+- **Not changed:** not one log entry, not one backlog row, not one decision or ruling. This was a
+  move, not an edit.
+- **Commit:** `116c5c58`.
+
 ### 2026-12-11 (session 2) — grading is part of `analytics.sh`, not a second command
 
 - **Why:** after the key and the scorer existed, grading was still a second command that
