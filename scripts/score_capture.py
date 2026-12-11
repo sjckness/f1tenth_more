@@ -93,7 +93,12 @@ def capture_commands_sha(folder):
 
 
 def find_key(folder, sha_full):
-    """Walk up from the capture to analytics_runs/, then look in its answer_key/."""
+    """Walk up from the capture to analytics_runs/, then look in its answer_key/.
+
+    Returns None when there is no key: an ad-hoc sweep of a different command
+    file legitimately has none, and the caller decides whether that is an error
+    (manual `grade`) or a skip (the automatic hook in scripts/analytics.sh).
+    """
     name = f'key_{sha_full[:12]}.json'
     for parent in [folder] + list(folder.parents):
         candidate = parent / KEYDIR / name
@@ -101,7 +106,7 @@ def find_key(folder, sha_full):
             return candidate
         if parent.name == 'analytics_runs':
             break
-    raise SystemExit(f'no {KEYDIR}/{name} above {folder}; pass --key')
+    return None
 
 
 # --------------------------------------------------------------------------
@@ -327,11 +332,22 @@ def main(argv=None):
     ap.add_argument('capture', help='run folder or its events.jsonl')
     ap.add_argument('--key', help='answer key; default: answer_key/key_<sha12>.json above the capture')
     ap.add_argument('--out', help='eval.json path; default: beside the capture')
+    ap.add_argument('--quiet', action='store_true',
+                    help='print only the summary line (no paths)')
     args = ap.parse_args(argv)
 
     folder, events = resolve_capture(args.capture)
     sha = capture_commands_sha(folder)
-    key_path = pathlib.Path(args.key).expanduser() if args.key else find_key(folder, sha)
+    if args.key:
+        key_path = pathlib.Path(args.key).expanduser()
+        if not key_path.is_file():
+            raise SystemExit(f'{key_path}: no such key')
+    else:
+        key_path = find_key(folder, sha)
+        if key_path is None:
+            message = f'no answer key for {sha[:12]} ({KEYDIR}/key_{sha[:12]}.json)'
+            print(f'{message} — grading skipped')
+            return 3
     key_bytes = key_path.read_bytes()
     key = json.loads(key_bytes.decode('utf-8'))
     if 'commands' not in key or 'commands_sha256' not in key:
@@ -364,7 +380,8 @@ def main(argv=None):
     print('judged {} | manoeuvre {}/{} | exact {}/{} | failures {} | blame {}'.format(
         t['judged'], t['correct_manoeuvre'], t['judged'], t['correct_exact'], t['judged'],
         t['by_failure'] or '-', t['by_blame'] or '-'))
-    print(f'wrote {out} and {out.with_suffix(".md")}')
+    if not args.quiet:
+        print(f'wrote {out} and {out.with_suffix(".md")}')
     return 0 if t['correct_manoeuvre'] == t['judged'] else 1
 
 

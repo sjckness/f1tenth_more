@@ -27,7 +27,7 @@ disagrees with `AGENTS.md`, `AGENTS.md` wins.
 | `src/f1tenth_intelligence/llm/analytics_runs/<date>-<label>/` | one folder per run: capture, prompt, input, report |
 | `.../analytics_runs/answer_key/` | what a correct answer is, one file per corpus sha |
 | `memory-bank/` | short-term state: index, progress, active task, architecture, decisions |
-| `scripts/analytics.sh` | the only way to start the server or run a sweep |
+| `scripts/analytics.sh` | the only way to start the server, run a sweep, or grade a capture |
 | `scripts/score_capture.py` | grades a capture against the answer key, offline |
 
 ## When I write what

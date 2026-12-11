@@ -75,6 +75,7 @@ opt_label=""
 opt_last=0
 opt_airlock=1
 opt_go_to=1
+opt_grade=1
 opt_timeout=""
 opt_wait=120
 opt_force=0
@@ -417,6 +418,41 @@ finish_run() {  # $1 = run dir, $2 = the tool's exit code
   return "$rc"
 }
 
+# Grading is REPORTED, never fatal (planner.md D-I/D-J): a missing key, a
+# scorer bug or a malformed capture must not turn a good capture into an
+# apparent run failure, or the wrapper's exit status stops being about the
+# model. Returns 0 unconditionally; `grade` is the mode that propagates status.
+grade_run() {  # $1 = run dir
+  local dir="$1" line rc=0
+  [ "$opt_grade" -eq 1 ] || return 0
+  [ -f "$dir/events.jsonl" ] || return 0
+  line="$(python3 "$ws/scripts/score_capture.py" "$dir" --quiet 2>&1)" || rc=$?
+  case "$rc" in
+    0|1) say "grading       $line"
+         say "eval          $dir/eval.md" ;;
+    3)   say "grading       $line" ;;
+    *)   say "grading       failed (exit $rc) -- the capture is unaffected" ;;
+  esac
+  return 0
+}
+
+# One number for the compare footer: "<correct>/<judged>", or an em dash when
+# that arm was not graded (no key for this corpus, or --no-grade).
+correctness_line() {  # $1 = arm dir
+  python3 - "$1" <<'PY'
+import json
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1]) / 'eval.json'
+if not path.is_file():
+    print('\u2014')
+else:
+    totals = json.loads(path.read_text(encoding='utf-8'))['totals']
+    print(f"{totals['correct_manoeuvre']}/{totals['judged']}")
+PY
+}
+
 # The flags every measuring mode shares. --out/--events are never optional here:
 # the tool's own defaults land in the current directory and truncate on purpose
 # (planner.md §2.4), which is exactly the trap this script removes.
@@ -468,11 +504,21 @@ MEASURE  (each run gets analytics_runs/YYYY-MM-DD-<label>/ holding report.json,
   live "command"         the real node and the mission LOADS       (--exec --live)
   idle                   recorder for a node you start by hand: it prints the
                          node command, you Ctrl-C and the report is written
+                         every one/sweep/compare arm is graded automatically when
+                         analytics_runs/answer_key/ holds a key for its commands
+                         sha (eval.json / eval.md land beside the capture).
+                         --no-grade suppresses it; grading never changes a run's
+                         exit status, so a missing key or a scorer bug cannot
+                         disguise a good capture as a failed run
 
 READ
   replay <label|path>    re-analyse a capture: no server, no ROS, no llama.cpp
                          (writes that folder's replayed.json). `--last` picks the
                          newest run; a bare label matches the newest -NAME / -NAME-N
+  grade [<label|path>]   grade a capture against analytics_runs/answer_key/ and
+                         write that folder's eval.json / eval.md. `--last` picks
+                         the newest run. 0 = every judged command correct,
+                         1 = some wrong, 3 = this corpus has no key
   runs [--sequential]    list run folders, newest first (sequential: comparisons)
   last [--sequential]    newest run folder plus its verdict table
 
@@ -485,6 +531,8 @@ OPTIONS  (any mode, before or after the argument)
   --last                 replay: use the newest run instead of naming one
   --no-airlock           do not run the output through translate()
   --no-go-to             measure the go_to-disabled prompt (swaps the file)
+  --no-grade             skip the automatic grading after a run (an explicit
+                         `grade` still grades)
   --port N               llama-server port (default 8083, or $LLAMA_PORT)
   --timeout S            per-command timeout (default 180)
   --wait S               up: how long to wait for /health (default 120)
@@ -777,6 +825,7 @@ cmd_one() {
 
   banner_run "$run" "${args[@]}"
   run_tool "${args[@]}" || rc=$?
+  grade_run "$run"
   finish_run "$run" "$rc"
 }
 
@@ -801,6 +850,7 @@ cmd_sweep() {
   say "commands      $total, one after another (Ctrl-C: the partial report survives)"
   say ''
   run_tool "${args[@]}" || rc=$?
+  grade_run "$run"
   finish_run "$run" "$rc"
 }
 
@@ -838,6 +888,7 @@ cmd_exec() {  # $1 = 0 dry run (node), 1 a real load (live)
 
   banner_run "$run" "${args[@]}"
   run_tool "${args[@]}" || rc=$?
+  grade_run "$run"
   finish_run "$run" "$rc"
 }
 
@@ -855,6 +906,7 @@ cmd_idle() {
   say '              the events are written on the way out.'
   say ''
   run_tool "${args[@]}" || rc=$?
+  grade_run "$run"
   finish_run "$run" "$rc"
 }
 
@@ -919,6 +971,7 @@ compare_one() {  # $1 = model name, $2 = its folder; returns the tool's exit cod
 
   banner_run "$mdir" "${args[@]}"
   run_tool "${args[@]}" || rc=$?
+  grade_run "$mdir"
   if [ "$rc" -eq 0 ]; then
     say "status        $model captured cleanly"
   else
@@ -1041,6 +1094,11 @@ cmd_compare() {
   say "comparison    $COMPARE_DIR/comparison.md"
   say "reports       $mdir_a/report.md"
   say "              $mdir_b/report.md"
+  if [ "$opt_grade" -eq 1 ]; then
+    say "correctness   $model_a $(correctness_line "$mdir_a") · $model_b $(correctness_line "$mdir_b")"
+    say "evals         $mdir_a/eval.md"
+    say "              $mdir_b/eval.md"
+  fi
   say "next          scripts/analytics.sh last --sequential"
   # A failed exchange is a capture with holes, not an aborted comparison: the
   # report exists and says so, so 1 keeps that distinction (see EXIT CODES).
@@ -1100,6 +1158,30 @@ resolve_run() {  # path | exact folder name | bare label (newest wins) | --last
   [ -n "$found" ] || die "no run matching '$arg' in $runs_dir (scripts/analytics.sh runs)"
   say "match         $found (newest match for '$arg')" >&2
   RUN_DIR="$runs_dir/$found"
+}
+
+cmd_grade() {
+  local run rc=0
+  if [ "$opt_last" -eq 1 ]; then
+    resolve_run --last
+  else
+    resolve_run "${positionals[0]:-}"
+  fi
+  run="$RUN_DIR"
+  [ -f "$run/events.jsonl" ] || die "no events.jsonl in $run -- that run captured nothing"
+  say "grading       $(basename "$run")"
+  say "  capture     $run/events.jsonl"
+  if [ -f "$run/eval.json" ]; then
+    say '  note        replacing the previous eval.json (the capture itself is untouched)'
+  fi
+  say ''
+  python3 "$ws/scripts/score_capture.py" "$run" || rc=$?
+  if [ "$rc" -eq 3 ]; then
+    say ''
+    say "no key        this corpus has no answer key yet, so nothing was graded"
+    say "              (see analytics_runs/answer_key/README.md for the format)"
+  fi
+  return "$rc"
 }
 
 cmd_replay() {
@@ -1217,6 +1299,7 @@ parse_options() {
       --sequential|--compare) opt_sequential=1; shift ;;
       --no-airlock) opt_airlock=0; shift ;;
       --no-go-to) opt_go_to=0; shift ;;
+      --no-grade) opt_grade=0; shift ;;
       --force|-f) opt_force=1; shift ;;
       --simple-discovery) opt_simple=1; shift ;;
       --verbose|-v) opt_verbose=1; shift ;;
@@ -1313,6 +1396,7 @@ main() {
     live) cmd_exec 1 || exit $? ;;
     idle) cmd_idle || exit $? ;;
     replay) cmd_replay || exit $? ;;
+    grade) cmd_grade || exit $? ;;
     runs) cmd_runs || exit $? ;;
     last) cmd_last || exit $? ;;
     *) die "unknown mode '$mode' (scripts/analytics.sh help)" ;;

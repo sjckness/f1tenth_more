@@ -65,4 +65,5 @@ logs the instrument itself, never the run numbers.
 5. Never leave a capture only in `/tmp` — it is reaped. Move it into `analytics_runs/<label>/` before the session ends.
 6. Re-analysis reads the saved JSONL, never a live server: `ros2 run llm llm_analytics --replay <run>/events.jsonl --out <run>/replayed.json`.
 7. Keep the input beside its capture (`commands.txt`) — `llm_analytics` now writes it automatically beside `--events`, byte-identical for `--exec-file` (D-F), so a hand copy is no longer part of the ritual. A run you cannot reproduce is a rumour.
+8. **Grading is automatic.** `one`/`sweep`/`compare` (and `node`/`live`/`idle`) run `scripts/score_capture.py` against `analytics_runs/answer_key/` when a key exists for the run's `commands_sha256`, writing `eval.json` / `eval.md` beside the capture. `--no-grade` suppresses it. The automatic hook **never changes the run's exit status** — a missing key or a scorer failure is reported, not fatal. `scripts/analytics.sh grade <run>` is the mode that propagates status (0 all correct, 1 some wrong, 3 no key).
 

@@ -191,8 +191,24 @@ def test_a_wrong_plan_returns_nonzero(tmp_path):
     assert sc.main([str(cap)]) == 1
 
 
-def test_refuses_to_grade_a_key_for_another_corpus(tmp_path):
+def test_no_key_for_this_corpus_is_a_skip(tmp_path):
+    """An ad-hoc sweep of a different file has no key and must not look broken."""
     cap = _capture(tmp_path, 'c' * 64)
     _key(tmp_path, 'd' * 64)
+    assert sc.main([str(cap)]) == 3
+
+
+def test_refuses_an_explicit_key_for_another_corpus(tmp_path):
+    cap = _capture(tmp_path, 'c' * 64)
+    foreign = _key(tmp_path, 'd' * 64)
     with pytest.raises(SystemExit):
-        sc.main([str(cap)])
+        sc.main([str(cap), '--key', str(foreign)])
+
+
+def test_quiet_prints_only_the_summary_line(tmp_path, capsys):
+    sha = 'e' * 64
+    cap = _capture(tmp_path, sha)
+    _key(tmp_path, sha)
+    sc.main([str(cap), '--quiet'])
+    out = capsys.readouterr().out.strip().splitlines()
+    assert len(out) == 1 and out[0].startswith('judged')

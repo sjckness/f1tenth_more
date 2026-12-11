@@ -187,6 +187,7 @@ would measure contention instead of the model. Both captures land under
 | real node, mission loads | `scripts/analytics.sh live "<command>"` | `--exec --live`; asks for confirmation first |
 | idle recorder | `scripts/analytics.sh idle` | prints the node command to start by hand; Ctrl-C on the recorder writes the report |
 | replay a capture | `scripts/analytics.sh replay <label>` · `replay <path>` · `--last` | offline: no server, no ROS; writes that folder's `replayed.json` / `replayed.md` |
+| **re-grade a capture** | `scripts/analytics.sh grade <label>` · `grade <path>` · `grade --last` | offline: compares the capture to `analytics_runs/answer_key/` and writes `eval.json` / `eval.md` beside it. Exit `0` = every judged command correct, `1` = some wrong, `3` = this corpus has no key. Also runs **automatically** after `one`/`sweep`/`node`/`live`/`idle` and after each `compare` arm; `--no-grade` suppresses it, and the automatic hook never changes a run's exit status |
 | list runs | `scripts/analytics.sh runs [--sequential]` | run folders, newest first (`--sequential`: the comparisons) |
 | newest run | `scripts/analytics.sh last [--sequential]` | the newest folder plus its verdict table |
 
@@ -678,7 +679,33 @@ never deleted), §8 is the pointer index, §9 is this log.
 "§7" there is this log (now §9), "§8" is the bug register (now §7), "§9" is the set of
 pointers (now §8). No entry text was rewritten when the log moved to the end of the file.*
 
-### 2026-12-11 — the answer key: question 3 gets an instrument (D-H…D-K, R1–R8)
+### 2026-12-11 (session 2) — grading is part of `analytics.sh`, not a second command
+
+- **Why:** after the key and the scorer existed, grading was still a second command that
+  had to be remembered after every run — exactly the failure class D-F was written about
+  ("the step somebody must remember is the step that goes missing"). A benchmark that
+  measures latency and forgets to measure correctness is the situation this whole day was
+  meant to end.
+- **Where it lives now:** `scripts/analytics.sh grade [<label|path>|--last]`, a reading mode
+  beside `replay`, plus an automatic hook after `cmd_one`, `cmd_sweep`, `cmd_exec`,
+  `cmd_idle` and each `compare_one` arm. `compare` closes with
+  `correctness   A 37/50 · B 27/50`.
+- **The rule that makes it safe:** the automatic hook **never changes a run's exit
+  status**. `grade_run()` swallows every outcome and returns 0 — a missing key, a scorer
+  bug, a malformed capture are reported, never fatal — because otherwise `compare`'s
+  `rc_a`/`rc_b` logic would start reacting to the grader instead of the model. The `grade`
+  *mode* is the one that propagates status: `0` all correct, `1` some wrong, `3` no key.
+- **Tool change:** `score_capture.py` gained `--quiet` (only the summary line, so the
+  wrapper owns the layout) and `find_key()` now returns `None` instead of exiting, so
+  "this corpus has no key" is a decision for the caller rather than an error inside a
+  helper. Two tests replaced one; **18/18**.
+- **Verified offline** (no server on this host): `grade` on a keyed capture (rc 1, the
+  37/50 line + `eval.md` path), on a keyless one (clear skip, rc 3), with `--no-grade`
+  (silent, rc 0), and the `grade_run` body executed in isolation for all three cases plus
+  `correctness_line` (37/50, 27/50). **Not verified live:** that the hook fires inside a
+  real `sweep` — it needs a `llama-server`, and the body is the same function tested above.
+- **Docs:** `.clinerules` analytics protocol gains rule 8; `planner.md` §2 gains the
+  `grade` row; `structure.md` says `analytics.sh` also grades.
 
 - **The gap this closes.** Everything the project measured answered "is the JSON legal?"
   (the airlock). Nothing answered "is the plan the right action?" — `pipeline.md` question 3.
