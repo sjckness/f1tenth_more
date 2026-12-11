@@ -9,9 +9,13 @@ submodules (read-only; not first-party code).
 | What | Where |
 |---|---|
 | Workspace overview, param reference, bringup choice table | `README.md` |
-| Hard-won gotchas (DDS lease, test discovery, rebuild policy, Thor) | `CLAUDE.md` |
+| Hard-won gotchas (DDS lease, test discovery, rebuild policy, Thor); loaded automatically | `AGENTS.md` |
+| **Filing system** — which meta-file holds what, and when each is written | `structure.md` |
+| **The LLM pipeline** — chain, the two gates, the outcome vocabulary, the three questions | `pipeline.md` |
+| Agent working protocol (memory-bank order, macros, analytics run rules) | `.clinerules` (loaded via `opencode.json`) |
 | Assistant memory (this bank) | `memory-bank/` |
 | **Thesis benchmark log** — every experimental run, model, setting and result (append-only) | `benchmarks.md` |
+| Correct-answer keys, one file per corpus sha (append-only) | `src/f1tenth_intelligence/llm/analytics_runs/answer_key/` |
 | Narrative docs: setup, procedures, analyses, history | `docs/{setup,procedures,analysis,history,topic_optimization}/` |
 | Model-validation / CSV diagnostics doc | `docs/DIAGNOSTICS.md`, `docs/wall_turn_investigation.md` |
 

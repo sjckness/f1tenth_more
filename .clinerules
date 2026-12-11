@@ -22,7 +22,8 @@ If the user says exactly "HALT":
 If the user says exactly "COMPLETED":
 1. Condense the finished work into a single, high-level bullet point and append it to memory-bank/progress.md.
 2. Append a date-stamped summary to changelog.md using a single bash echo command. DO NOT read the changelog.md and keep the summary short and concise, easily readable for humans so its easy to keep track of what's been done.
-3. Prune memory-bank/progress.md: keep ONLY the last 10 completed items. Delete older entries (we rely on git history for the rest).
+3. Prune memory-bank/progress.md: keep ONLY the last 10 completed items. Never
+prune `planner.md` or `benchmarks.md` — both are append-only by their own rules.
 4. Wipe memory-bank/active-task.md clean and replace the content strictly with: "Status: Idle. Awaiting new START command."
 5. Output: "Task marked complete. Working memory cleared. Ready for next objective."
 6. Send `Ctrl+C` to stop any hanging background processes (e.g., `gz_sim`, `llama-server`, or `pytest`), then explicitly run `exit` in every terminal window you opened during the session to destroy the environment state.
@@ -57,7 +58,10 @@ RULE (verbatim, non-negotiable): "Whenever conducting a headless LLM analytics t
 1. Label = `YYYY-MM-DD-<task-name>` (e.g. `2026-11-12-next-02-first-capture`). Same-day reruns take a suffix (`-2`, `-warm`, `-no-go-to`), never the same folder.
 2. Run `mkdir -p` yourself: `--out` creates missing parents (`write_report` → `os.makedirs`), `--events` does NOT (plain `open(..., 'w')`) and aborts the run at startup.
 3. The tool truncates on purpose — `--events` is opened `'w'` and `--out` is replaced. The per-run directory is the only thing protecting history.
-4. `analytics_runs/` is gitignored (decision D-B, `planner.md` §6). Persist the logs; commit the *conclusions* to `planner.md` §7 and a line to `changelog.md`.
+4. `analytics_runs/` is TRACKED (decision D-B reversed 2026-11-28): every capture
+folder is committed, only `analytics_runs/_server/` is ignored. Commit the
+conclusions to `benchmarks.md` and a line to `changelog.md`; `planner.md` §9
+logs the instrument itself, never the run numbers.
 5. Never leave a capture only in `/tmp` — it is reaped. Move it into `analytics_runs/<label>/` before the session ends.
 6. Re-analysis reads the saved JSONL, never a live server: `ros2 run llm llm_analytics --replay <run>/events.jsonl --out <run>/replayed.json`.
 7. Keep the input beside its capture (`commands.txt`) — `llm_analytics` now writes it automatically beside `--events`, byte-identical for `--exec-file` (D-F), so a hand copy is no longer part of the ritual. A run you cannot reproduce is a rumour.

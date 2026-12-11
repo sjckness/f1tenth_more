@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 Working notes for this workspace. Not a full conventions document yet — seeded
 with the gotchas that have already cost real debugging time. Add to it when
@@ -243,3 +243,20 @@ build:
 test:
   packages-skip: [f1tenth_sim, f1tenth_more]
 ```
+## Session bookkeeping
+
+The full protocol is `.clinerules`, loaded via `opencode.json`'s `instructions`
+array. This is the checklist every implementation session ends with:
+
+- `planner.md` §9 — append a dated entry: what changed, why, the evidence, the
+  commit sha. **Append only, never rewrite.**
+- `benchmarks.md` — only if a run or measurement happened.
+- `changelog.md` — one dated line.
+- `memory-bank/progress.md` — one bullet, newest first.
+- `memory-bank/active-task.md` — next steps, or `Status: Idle. Awaiting new START command.`
+- `memory-bank/01-index.md` — if new files or directories appeared.
+- `src/f1tenth_intelligence/llm/memory.md` — if topology, params or hardcoded values changed.
+
+Commit code first, then a bookkeeping commit that names the code sha (the
+`71571f4e` pattern). `planner.md` and `benchmarks.md` are exempt from the
+`progress.md` pruning rule.
