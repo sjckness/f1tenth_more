@@ -1,5 +1,17 @@
 # Progress Log
 
+- **2026-12-11 — answer key + offline grader: question 3 ("is it the right plan?") is now
+  measured.** `analytics_runs/answer_key/key_3d6989555a72.json` judges all 50 shared commands
+  (plan or refusal, per-entry `why`, `thresh_source`, #14 `interpretive`), and
+  `scripts/score_capture.py` grades any capture from its `events.jsonl`, refusing to grade
+  across corpora and recording the key's sha256 with its rulings. First numbers, 50/50 judged:
+  **Qwen 37/50 vs Llama 27/50** manoeuvre-correct, with 4 vs 3 accepted-wrong — against an
+  airlock that scored them 43 vs 41. 14 of Llama's 18 failures are `wall` where the command
+  said "advance N metres". Rulings R1–R8 filed in `planner.md` §7 (D-K), D-H…D-K in §6; R7
+  corrected `benchmarks.md` §4.1.1 (`semaforo` = `traffic light` is a class, so refusing it
+  was a *false* refusal). 16 new tests; `test_llm_analytics` 91/91 after building
+  `f1tenth_behavior` (drift 8 was a build problem).
+
 - **2026-12-11 — `LLM_analytics` synced to `2afbda3f` (+3 commits) and all six pinned submodules
   re-cloned** (ff-pull `19c63179..2afbda3f`; 91/91 + 8/8 offline tests green); `build/`/`install/`
   are absent on this host, so run `scripts/colcon_build.sh` before anything ROS-side.

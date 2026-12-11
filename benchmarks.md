@@ -306,12 +306,80 @@ that silently drops its failures is not a benchmark log.
 Same verdicts, same counts, median within 1 %: that is the run-to-run noise floor on this host, and it
 is the bar any Phase 2/3 change has to clear before it is worth reporting.
 
+### 4.5 Correctness against the answer key (2026-12-11)
+
+The airlock counts accepted and rejected. It cannot say whether the plan was the
+**right action** — that is `planner.md` question 3. `analytics_runs/answer_key/`
+now defines it for all 50 commands of `3d6989555a72`, and
+`scripts/score_capture.py` grades any capture offline from its `events.jsonl`.
+
+The comparability key for correctness is the **key sha256** recorded in each
+`eval.json` (with the rulings it carries), not the prompt: the same capture can
+be re-graded by a later key, and the eval names which one did it.
+
+| Arm | Judged | Manoeuvre | Exact | Accepted-wrong | Wrong plan |
+|---|---|---|---|---|---|
+| `qwen25_3b_instruct` (standalone) | 50 | **37 (74 %)** | 36 | 4 | 9 |
+| `qwen25_3b_instruct` (sequential arm A) | 50 | **37 (74 %)** | 36 | 4 | 9 |
+| `llama32_3b_instruct` (sequential arm B) | 50 | **27 (54 %)** | 26 | 3 | 18 |
+
+**The point.** The airlock scored these two models 43 vs 41 accepted — a 5 %
+difference. Correctness scores them 37 vs 27 — a 20-point difference. Everything
+between the two figures is plans that validate, pass the schema, and drive the
+car somewhere the operator did not ask for.
+
+**Llama's failure mode is systematic.** 14 of its 18 wrong plans emit
+`guard: "wall"` where the command says "advance N metres":
+
+> *"Avanza dritto per 2 metri e fermati."* → `{"mode":"straight","guard":"wall","thresh":2.0}`
+
+That is "stop when the wall is 2 m away", not "drive 2 metres" — in a long
+corridor the car drives to within 2 m of the wall. It is schema-valid, in range,
+and the airlock accepts it. Qwen makes this substitution **zero** times.
+
+**Qwen's failure mode is the opposite.** 4 of its 13 failures are
+`accepted_wrong`: it produced an executable plan for a command the key says
+should be refused. Those are the "silently wrong" accepts that
+`2026-11-18-20_first_attempt/NOTES.md` described qualitatively; here they are
+counted.
+
+Qwen's two runs (a standalone sweep at 15:40 and the comparison's arm A at
+15:51) agree exactly at 37/50 and 4 accepted-wrong, which is the same
+reproducibility result §4.4 established for latency — the key and the grader are
+deterministic.
+
 ## 5. Run Notes & Findings
 
 Newest first, one entry per capture folder — except the three `smoke-two-model` folders, which share
 one entry because they were one session. Each entry carries its **Keys** (the five comparability keys of
 §0.3) so a row in §3 can be found, replayed or re-run without opening the JSON, and a **Takeaway** —
 the sentence that belongs in the thesis. Raw numbers stay in the capture.
+
+### 2026-12-11 · answer key + the first correctness numbers — and a correction to §4.1.1
+
+**Keys.** `commands_sha256 3d6989555a72` · `system_prompt_sha256 84ab53aa1ea8`
+· `qwen25_3b_instruct` @ 32768 vs `llama32_3b_instruct` @ 16384 · host
+`alex-desktop` · key `key_3d6989555a72.json`, rulings R1–R8 · captures
+unchanged (`2026-11-28-50prompts` and both arms of
+`sequential/2026-11-28-50prompts`), graded offline by
+`scripts/score_capture.py`.
+
+**Result.** 37/50 vs 27/50 manoeuvre-correct; 4 vs 3 accepted-wrong. Full table
+in §4.5.
+
+**Correction to §4.1.1 (append-only: the old text stays).** §4.1.1 lists
+positions #35, #43 and #44 as `EmptyPlanError` — *correct* refusals of "sedia",
+"finestra", "semaforo". **#44 is wrong.** `semaforo` is `traffic light`, which
+is one of the 80 classes in `intent_v1.json`, so refusing it is a **false
+refusal**, not a correct one. #43 (`finestra`) stays a refusal under ruling R8,
+because the non-class thing is the destination; #48 (`clacson`) is a partial
+plan, not a refusal. The corpus's own tier heading called all eight "expected
+refusals" — ruling R7 records that the headings are expectations, not rules.
+
+**Takeaway.** The correctness gap (37 vs 27) is four times the airlock gap
+(43 vs 41) on the same captures. A benchmark that reports only acceptance is
+measuring whether the car was told *something legal*, not whether it was told
+the right thing — and the two models differ far more on the second question.
 
 ### 2026-11-28 · `sequential/2026-11-28-50prompts` — A/B on 50 commands (headline)
 

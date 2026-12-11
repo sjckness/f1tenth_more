@@ -28,7 +28,7 @@ disagrees with `AGENTS.md`, `AGENTS.md` wins.
 | `.../analytics_runs/answer_key/` | what a correct answer is, one file per corpus sha |
 | `memory-bank/` | short-term state: index, progress, active task, architecture, decisions |
 | `scripts/analytics.sh` | the only way to start the server or run a sweep |
-| `scripts/score_capture.py` | grades a capture against the answer key, offline (next step) |
+| `scripts/score_capture.py` | grades a capture against the answer key, offline |
 
 ## When I write what
 

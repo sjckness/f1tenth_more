@@ -437,6 +437,10 @@ move a row to `In progress` before touching it.
 | D-E | GPU sampling dependency | parse `nvidia-smi` CSV vs use NVML via `pynvml` vs stay KV+RSS only | `nvidia-smi` CSV behind `--gpu`, no new import | NEXT-06 |
 | D-F | Does a run folder keep its own input? | hand-copied by the operator vs written by the tool beside `--events` vs behind a `--keep-input` flag | **decided 2026-11-18:** written by the tool, always, no flag — `.clinerules` already requires the input beside its capture, and the step somebody must remember is the step that goes missing. Byte-identical for `--exec-file`, so the copy is re-runnable as-is | — |
 | D-G | Who owns the run-folder ritual — the operator or a script? | keep §2 as prose (18-flag command lines) vs a wrapper that owns env + folder + label + preflight vs changing `llm_analytics`' own defaults | **decided 2026-11-19:** a wrapper, `scripts/analytics.sh`, and no change to the tool. Its 19-flag parser and 91 tests stay the contract; the wrapper passes only documented flags, always passes `--out`/`--events` into a folder it made, and turns `--label` into `YYYY-MM-DD-<label>` (`-2`, `-3` on a same-day rerun) so the append-only rule is enforced instead of remembered. It also owns `up/status/down` because `stack_params.yaml`'s `llama_server_path` default is the Jetson's and every session was retyping the two overrides | — |
+| D-H | Where does the "correct answer" live? | a per-run `NOTES.md` (what 2026-11-18 did) vs a key beside the corpus vs inside `benchmarks.md` | **decided 2026-12-11:** `analytics_runs/answer_key/key_<commands_sha256[:12]>.json`, owned by the **corpus**, never by a run folder — a key attached to one run cannot grade the next model's run of the same commands. `scripts/score_capture.py` finds it by sha and refuses to grade across corpora | question 3 |
+| D-I | What counts as "correct"? | one strict verdict vs two | **decided 2026-12-11:** two — `exact` (same thresh everywhere, same `unsupported`) and `manoeuvre` (same modes/order/dir/target/guard, `thresh` only where the key states one). `manoeuvre` is the headline, because the translator fills wall thresholds from config and a strict-only score would punish a correct answer | question 3 |
+| D-J | Whose fault is a wrong plan? | one number vs a blame axis | **decided 2026-12-11:** `model` vs `system`. Without it BUG-02 — the prompt promises a `front_object` default of 1.0 that no layer implements — is absorbed into the model's accuracy and the defect stops being visible | BUG-02 |
+| D-K | Where do interpretation rulings live? | in the key JSON only vs in `planner.md` | **decided 2026-12-11:** canonical in **§7 below** (the rulings register, R1–R8), mirrored machine-readably in `answer_key/README.md` and the key's own `rulings` array, and referenced per command by each entry's `why`. Append-only like this log: a ruling is never edited, a superseding one is added | — |
 
 ---
 
@@ -610,6 +614,34 @@ commands 5 and 8 flip to `Accepted`, command 6 must **not** change.
 
 ---
 
+### Rulings register (R1–R8) — what counts as a correct answer
+
+Written 2026-12-11, when the answer key was built. These are **not** bugs: they are
+the decisions that define "correct" where the prompt, the schema, or the corpus's own
+comments disagree with each other. Governed by **D-K**: append-only — a ruling is never
+edited, a superseding one is added and says so. Machine-readable copies live in
+`answer_key/README.md` and in each key file's `rulings` array; **this register wins** if
+they disagree.
+
+| ID | Scope | Ruling |
+|---|---|---|
+| **R1** | examples vs rules | where a worked example contradicts a stated rule, the **rule wins**; the example is recorded as a defect. The rules are what generalise; the examples were written quickly |
+| **R2** | `front_object` default | the expected plan carries `thresh: 1.0`, the value the prompt promises. A model that omits it is scored `system` blame, not `model` — the defect is BUG-02, not the model |
+| **R3** | key ownership | a key belongs to the **corpus** (`commands_sha256`), never to a run folder; it must grade every model and every phase on the same commands |
+| **R4** | tolerance | two verdicts: `exact` and `manoeuvre`; `manoeuvre` is the headline, because the translator fills wall thresholds from config |
+| **R5** | inherited fixtures | `test/golden/` and `test/test_intent_evals_live.py` are read-only (inherited, not first-party) and are **never imported** by the scorer; a stale fixture would become a fake accuracy number |
+| **R6** | overspecified commands | a clause with two stop conditions ("avanza 2 metri e fermati alla parete") is read as **two phases, in order**. A phase has exactly one guard, so "whichever comes first" is not expressible. When the two coincide the decomposition is redundant, not wrong — the operator overspecified. Key entry #14 is flagged `interpretive: true` so the eval counts it separately |
+| **R7** | corpus tier headings | the tier comments are **expectations, not rules**; the rules win (same principle as R1). Consequence measured 2026-12-11: of the 8 "expected refusals", 2 are not refusals — #44 `semaforo` is `go_to traffic light` (`traffic light` is one of the 80 classes) and #48 `clacson` is a partial plan — so **6** remain |
+| **R8** | non-class destination | if the unnameable thing **is the destination** ("vai dritto fino alla finestra e fermati") the whole command is **refused**; if it appears in a **later clause**, keep the executable part and drop the rest of that clause ("…poi suona il clacson e gira a sinistra" → drive to the wall; the turn goes with the horn). The dropped turn is a deliberate operator ruling, not an oversight |
+
+**What R7 corrected in the record.** `benchmarks.md` §4.1.1 listed #35/#43/#44 as
+*correct* refusals of "sedia", "finestra", "semaforo". #44 is wrong — refusing a
+`traffic light` is a **false refusal**, and a model that went there would have been
+scored wrong by a key built from the corpus's own heading. The correction entry is
+`benchmarks.md` §5, 2026-12-11.
+
+---
+
 ## 8. Pointers — where the facts actually live
 
 | Need | File |
@@ -638,6 +670,60 @@ never deleted), §8 is the pointer index, §9 is this log.
 *Entries older than the 2026-11-25 (session 2) entry below use the numbering of their day:
 "§7" there is this log (now §9), "§8" is the bug register (now §7), "§9" is the set of
 pointers (now §8). No entry text was rewritten when the log moved to the end of the file.*
+
+### 2026-12-11 — the answer key: question 3 gets an instrument (D-H…D-K, R1–R8)
+
+- **The gap this closes.** Everything the project measured answered "is the JSON legal?"
+  (the airlock). Nothing answered "is the plan the right action?" — `pipeline.md` question 3.
+  The only correctness evidence was **9/20, hand-judged, on the adversarial 20-command set**
+  (`2026-11-18-20_first_attempt/NOTES.md`), produced as a by-product of that session.
+- **The key.** `analytics_runs/answer_key/key_3d6989555a72.json`: all **50** commands of the
+  shared corpus, one entry each with the expected plan or the expected refusal, a `why` per
+  entry, `thresh_source` so a dropped *default* is distinguishable from a dropped *spoken*
+  number, and `interpretive: true` on #14. Judged tier by tier (10/10/8/6/8/8); the corpus's
+  own tier comments supplied the refusals and the `go_to` targets. Ownership is D-H: the key
+  belongs to the **corpus**, never to a run folder.
+- **The grader.** `scripts/score_capture.py` reads a capture's `events.jsonl`
+  (`input.command` + `thought.raw_output`), finds the key by `commands_sha256`, and
+  **refuses to grade a key for another corpus**. Two verdicts (D-I), blame axis (D-J), writes
+  `eval.json` + `eval.md` beside the capture, and records the **key sha256** with its ruling
+  ids so a score is re-derivable. 16 tests; no server, no ROS.
+- **First numbers, all 50 judged:**
+
+  | arm | manoeuvre | exact | accepted-wrong | wrong plan |
+  |---|---|---|---|---|
+  | Qwen (standalone `2026-11-28-50prompts`) | 37/50 | 36/50 | 4 | 9 |
+  | Qwen (compare arm A) | 37/50 | 36/50 | 4 | 9 |
+  | Llama (compare arm B) | 27/50 | 26/50 | 3 | 18 |
+
+  The airlock scored the same captures **43 vs 41**. Correctness is **37 vs 27** — the gap is
+  four times larger — and **14 of Llama's 18 wrong plans are the same substitution**:
+  `guard: "wall"` where the command says "advance N metres", i.e. "stop N m from the wall"
+  instead of "drive N m". Schema-valid, in range, accepted by the airlock. Qwen makes that
+  substitution zero times. The two Qwen runs agree exactly, so the key and the grader are
+  deterministic.
+- **Rulings filed (R1–R8), canonical in §7.** R1 rules beat examples; R2 `front_object` 1.0
+  is `system` blame (BUG-02); R3 key owns the corpus; R4 two verdicts; R5 inherited fixtures
+  are read-only; R6 overspecified commands are two phases (#14 `interpretive`); R7 the
+  corpus's tier headings are expectations, not rules; R8 a non-class destination refuses the
+  whole command, a non-class later clause keeps the executable part.
+- **R7 corrected the record.** #44 `semaforo` = `traffic light`, one of the 80 classes, so
+  the "correct refusal" recorded in `benchmarks.md` §4.1.1 was a **false** refusal; #43 stays
+  a refusal (destination) and #48 is a partial plan. Expected refusals: **8 declared → 6
+  real**. The correction is a new `benchmarks.md` §5 entry, not an edit of the old one.
+- **Not done, deliberately.** #14's competing reading is not resolved (flagged, counted
+  separately by the eval); there is no `--no-go-to` key yet; and **no model was re-run** —
+  every number above comes from captures already on disk, re-graded offline.
+- **Docs:** `pipeline.md` (new — the chain, the two gates, the vocabulary, the three
+  questions) and `structure.md` (new — the filing system). `pipeline.md` §8 records the
+  overspecification limit as a limit of the intent vocabulary, not a bug.
+  `memory-bank/03-decision-log.md` stopped being an empty file and became a pointer index.
+- **Suite.** `test_llm_analytics.py` **91/91**, without a `PYTHONPATH` hack — drift 8 was a
+  *build* problem: `f1tenth_behavior` had never been built on this host. `scripts/
+  test_score_capture.py` **16/16**. Package total 6 failed / 334 passed / 2 skipped, the six
+  being the pre-existing NEXT-05 set, unchanged by this work.
+- **Commit:** `98e54341` — key, `answer_key/README.md`, `score_capture.py`, its 16 tests and
+  the three `eval.*` artefacts.
 
 ### 2026-11-28 — captures are tracked, and the prompt travels with them (D-B reversed)
 

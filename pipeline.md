@@ -102,7 +102,7 @@ Failing 2 does not imply the model was wrong: that is BUG-02.
 A `wall` guard is **not** the same topic as `/perception/front_clearance` — it
 reads `front_distance`. Confusing the two misreads every report.
 
-## 8. Known contradictions (ruling: the rules beat the examples)
+## 8. Known contradictions and limits (ruling: the rules beat the examples)
 
 | Contradiction | Consequence |
 |---|---|
@@ -110,6 +110,16 @@ reads `front_distance`. Confusing the two misreads every report.
 | The prompt promises `front_object` a default of 1.0; no defaulter exists | **BUG-02** — a correct answer is rejected |
 | The prompt says omit `thresh` for `wall`; the schema requires it | works only via the wall-only repair; the same "omit it" instruction is the documented trigger for **BUG-01** (a `straight` with no `guard` at all) |
 | `reverse` has no stated range; the schema caps it at 5.0 | an undocumented limit |
+
+**Overspecification (ruling R6, `answer_key/README.md`).** A clause can carry
+two stop conditions — *"avanza 2 metri e fermati alla parete"* — and the intent
+vocabulary has no way to say "whichever comes first": a phase carries exactly
+one guard. The key therefore reads it as two phases, in order. When the two
+conditions coincide (the wall is already 2 m away) the second phase is
+redundant, but the behaviour is the same — the operator overspecified, the
+system did not fail. This is not a bug, but it is a limit of the vocabulary
+worth stating in the thesis: the translator cannot distinguish *"and"* from
+*"or"* between two stopping conditions.
 
 The answer key is built from the **rules**, not from the examples.
 
