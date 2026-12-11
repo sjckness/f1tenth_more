@@ -309,6 +309,12 @@ similarly named `/perception/front_clearance` used by the safety path; guard `fr
 becomes `obstacle_distance_below` with `forward_only: true`. Full detail and the D1–D4
 decisions: `src/f1tenth_intelligence/llm/README.md`.
 
+**Whether the plan was the right action is not in this pipeline at all.** No stage can
+answer it: the translator never sees the command, which is why the airlock validates shape
+and range but not meaning. `scripts/score_capture.py <capture>` grades a capture against
+`analytics_runs/answer_key/` and writes `eval.json` / `eval.md` beside it. `--help` is the
+flag list.
+
 ---
 
 ## 4. Current state — built / unit-tested / verified-live
@@ -647,6 +653,7 @@ scored wrong by a key built from the corpus's own heading. The correction entry 
 | Need | File |
 |---|---|
 | The tool's own help | `ros2 run llm llm_analytics --help` (19 flags, defaults straight from `argparse`) |
+| **Re-grade a capture against the answer key** (question 3: was it the right plan?) | `python3 scripts/score_capture.py <capture-dir>` — offline, no server, no ROS; writes `eval.json` / `eval.md` beside the capture. `--help` lists the flags |
 | Narrative: four-source rule, D1–D4, analytics walkthrough, end-to-end trial runbook | `src/f1tenth_intelligence/llm/README.md` |
 | **Authoritative** topology, parameter routing, hardcoded values, drift register | `src/f1tenth_intelligence/llm/memory.md` |
 | Prompts and which one pairs with which `go_to` setting | `llm/prompts/planner_system_prompt.v2{,no_go_to}.it.txt`, loader in `plan_translate.intent_prompt_filename()` |

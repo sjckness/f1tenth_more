@@ -80,6 +80,11 @@ thing, named at three layers.
 Passing 2 does not imply passing 3: 3 of 12 accepted plans were silently wrong.
 Failing 2 does not imply the model was wrong: that is BUG-02.
 
+Question 3 is answered offline by `scripts/score_capture.py <capture>`, which grades a
+capture against `analytics_runs/answer_key/` and writes `eval.json` / `eval.md` beside it
+(no server, no ROS). The key sha256 recorded in `eval.json` is the comparability key: the
+same capture can be re-graded by a later key, and the eval names which one did it.
+
 ## 6. Where each rule lives
 
 | Rule | File |

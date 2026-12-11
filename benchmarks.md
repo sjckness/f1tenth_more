@@ -69,6 +69,14 @@ findings (newest first).
    ledger row, marked ⚠, because the aborted attempt usually explains the configuration that fixed
    it (§4.3).
 
+9. **Re-grading reads the saved JSONL too.** `python3 scripts/score_capture.py <capture>`
+   re-derives `eval.*` from `events.jsonl` with no server. A capture re-graded by a later
+   key overwrites its own `eval.*` and records the new key sha in `eval.json` — that is not
+   a new run and never a new ledger row. The capture beside it is still never rewritten.
+   The **key sha256** is the comparability key for correctness, the way the prompt sha is
+   for latency: the same capture can legitimately be scored by two keys, and each eval says
+   which one did it.
+
 ## 1. Hardware & Model Configurations
 
 ### 1.1 `alex-desktop` — the only host that has produced a capture so far
