@@ -53,6 +53,8 @@ submodules (read-only; not first-party code).
 | Domain | Path |
 |---|---|
 | Host probes & one-off scripts (CPU pinning, EKF rate, clock, `kill_ros2`, `stackctl`, `drive_3m`, `watch_objects`) | `scripts/` |
+| **LLM benchmark driver** — server lifecycle, `one`/`sweep`/`node`/`live`/`idle`/`compare`, and the reading modes `replay`/`grade`/`runs`/`last` | `scripts/analytics.sh` (`help` is the cheat sheet) |
+| **Offline grader** — a capture against the answer key, no server: writes `eval.json` / `eval.md` | `scripts/score_capture.py`; 18 tests in `scripts/test_score_capture.py` |
 | **DDS shell env** — sets `ROS_DISCOVERY_SERVER` + `FASTRTPS_DEFAULT_PROFILES_FILE`; source it for anything started by hand | `scripts/env/jazzy.sh` |
 | Isolation / DDS-lease / watchdog experiment artefacts | `scripts/fix_batch_{1,4,5}/`, `scripts/jazzy_parity/`, `scripts/sim/` |
 | Container launch helpers | `scripts/docker_{build,run}.sh`, `scripts/{run,resume}_container.sh` |

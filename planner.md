@@ -706,6 +706,9 @@ pointers (now §8). No entry text was rewritten when the log moved to the end of
   real `sweep` — it needs a `llama-server`, and the body is the same function tested above.
 - **Docs:** `.clinerules` analytics protocol gains rule 8; `planner.md` §2 gains the
   `grade` row; `structure.md` says `analytics.sh` also grades.
+- **Commit:** `327eca52` — the mode, the hook, `--quiet`, and the test reshuffle.
+
+### 2026-12-11 — the answer key: question 3 gets an instrument (D-H…D-K, R1–R8)
 
 - **The gap this closes.** Everything the project measured answered "is the JSON legal?"
   (the airlock). Nothing answered "is the plan the right action?" — `pipeline.md` question 3.

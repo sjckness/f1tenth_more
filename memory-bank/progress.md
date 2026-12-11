@@ -1,5 +1,12 @@
 # Progress Log
 
+- **2026-12-11 (session 2) — grading is part of `scripts/analytics.sh`.** A `grade` reading
+  mode beside `replay` (0 all correct, 1 some wrong, 3 no key) plus an automatic hook after
+  `one`/`sweep`/`node`/`live`/`idle` and each `compare` arm, so the correctness number lands
+  with the run instead of being a second command to remember. `compare` closes with
+  `correctness A 37/50 · B 27/50`. The hook never changes a run's exit status; `--no-grade`
+  suppresses it. `score_capture.py` gained `--quiet`; 18/18 tests. Commit `327eca52`.
+
 - **2026-12-11 — answer key + offline grader: question 3 ("is it the right plan?") is now
   measured.** `analytics_runs/answer_key/key_3d6989555a72.json` judges all 50 shared commands
   (plan or refusal, per-entry `why`, `thresh_source`, #14 `interpretive`), and
