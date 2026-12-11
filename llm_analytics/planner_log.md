@@ -32,6 +32,26 @@
 "§7" there is this log (now §9), "§8" is the bug register (now §7), "§9" is the set of
 pointers (now §8). No entry text was rewritten when the log moved to the end of the file.*
 
+### 2026-12-11 (session 4) — the documents moved into `llm_analytics/`
+
+- **Why:** eight markdown files at the workspace root, five of them about one subject. Root now
+  keeps only what has to be there — `README.md`, `AGENTS.md`, `structure.md`, `changelog.md` —
+  and everything else about this work is one folder with an index.
+- **Moved with `git mv`** so history follows: `planner.md`, `planner_log.md`, `benchmarks.md`,
+  `pipeline.md` and `docs/instrument.md` → `llm_analytics/`. The new `llm_analytics/README.md`
+  indexes them and gives the reading order.
+- **Three homes, now explicit** in `structure.md`: `src/f1tenth_intelligence/llm/{README,memory}.md`
+  are the **code**, `llm_analytics/` is the **experiment**, `memory-bank/` is the agent's **state**.
+- **References updated** in the same commit: `structure.md`, `AGENTS.md`,
+  `.opencode/commands/log-session.md`, `memory-bank/{01-index,03-decision-log}.md`, the
+  `models.yaml` comment, and the five files' own cross-references (`docs/instrument.md` →
+  `instrument.md`, now that they share a directory).
+- **Historical references left alone:** the 23 paths inside entries still read `benchmarks.md` and
+  so on. A note at the top of this file says paths are as of their date and that the five now live
+  in `llm_analytics/`. Verified: entries from 2026-11-28 down are byte-identical, every `§N`
+  reference resolves, 18/18 scorer tests pass.
+- **Commit:** `b3b81d93`.
+
 ### 2026-12-11 (session 3) — `planner.md` split by lifetime (plan / instrument / log)
 
 - **Why:** one file, 1106 lines, eight jobs. Reaching the backlog meant scrolling past 431 lines

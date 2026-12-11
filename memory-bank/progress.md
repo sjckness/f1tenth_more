@@ -1,5 +1,14 @@
 # Progress Log
 
+- **2026-12-11 (session 4) — the LLM-analytics docs moved into `llm_analytics/`.** Root had
+  eight markdown files; five were about one subject. `planner.md`, `planner_log.md`,
+  `benchmarks.md`, `pipeline.md` and `instrument.md` moved with `git mv` (history follows),
+  plus a `README.md` index. Root now keeps only README/AGENTS/structure/changelog. The three
+  homes are explicit in `structure.md`: package = the code, `llm_analytics/` = the experiment,
+  `memory-bank/` = agent state. Every live reference updated in the same commit; historical
+  paths in log entries untouched, with a path note at the top of the log. Verified: log entries
+  from 2026-11-28 down byte-identical, all `§N` resolve, 18/18 tests. Commit `b3b81d93`.
+
 - **2026-12-11 (session 3) — `planner.md` split by lifetime.** It was 1106 lines doing eight
   jobs; it is now `planner.md` (327 lines: backlog §1, decisions §2, bugs + rulings §3,
   pointers §4), `planner_log.md` (the old §9, byte-identical, append-only) and
