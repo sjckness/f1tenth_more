@@ -42,6 +42,24 @@
       "scope": "inherited fixtures",
       "decision": "test/golden and test_intent_evals_live are read-only, never imported",
       "why": "they are inherited and may encode stale expectations"
+    },
+    {
+      "id": "R6",
+      "scope": "overspecified commands",
+      "decision": "a clause carrying two stop conditions is read as two phases, in order",
+      "why": "a phase has exactly one guard, so \"whichever comes first\" is not expressible; when the conditions coincide the decomposition is redundant but not wrong — the operator overspecified"
+    },
+    {
+      "id": "R7",
+      "scope": "corpus tier headings",
+      "decision": "the tier comments are expectations, not rules; where they disagree with the prompt, the rules win",
+      "why": "same principle as R1. Consequence: of the 8 \"expected refusals\", 2 are not refusals — #44 is a go_to (traffic light is a class) and #48 is a partial plan — so 6 remain"
+    },
+    {
+      "id": "R8",
+      "scope": "non-class destination",
+      "decision": "if the unnameable thing is the destination the whole command is refused; if it appears in a later clause, keep the executable part and drop the rest of that clause",
+      "why": "a named object that is not a class cannot be routed, but it must not kill phases that can run"
     }
   ],
   "commands": [
@@ -59,7 +77,8 @@
           "thresh": 2.0
         }
       ],
-      "unsupported": []
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 2,
@@ -90,7 +109,8 @@
           "thresh": 5.0
         }
       ],
-      "unsupported": []
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 4,
@@ -106,7 +126,8 @@
           "thresh": 1.0
         }
       ],
-      "unsupported": []
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 5,
@@ -126,7 +147,8 @@
           "thresh": 3.0
         }
       ],
-      "unsupported": []
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 6,
@@ -165,7 +187,8 @@
           "dir": "right"
         }
       ],
-      "unsupported": []
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 8,
@@ -181,7 +204,8 @@
           "thresh": 0.8
         }
       ],
-      "unsupported": []
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 9,
@@ -201,7 +225,8 @@
           "thresh": 4.0
         }
       ],
-      "unsupported": []
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 10,
@@ -221,327 +246,795 @@
           "dir": "left"
         }
       ],
-      "unsupported": []
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 11,
       "tier": 2,
       "command": "Vai dritto e gira a destra alla parete.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "clausola finale \"alla parete\": si gira al muro, quindi wall senza thresh (il sistema lascia lo spazio)",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "unsupported": []
     },
     {
       "index": 12,
       "tier": 2,
       "command": "Prosegui avanti, svolta a sinistra al muro e avanza di 3 metri.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"svolta a sinistra al muro\" lega il muro alla svolta -> wall senza thresh",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 13,
       "tier": 2,
       "command": "Avanza di 2 metri, gira a destra, percorri altri 4 metri e gira a sinistra.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "due distanze esplicite e due svolte; \"altri 4 metri\" = 4.0",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 4.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 14,
       "tier": 2,
       "command": "Vai dritto fino al muro, gira a sinistra, avanza 2 metri e fermati alla parete.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "GIUDIZIO: \"avanza 2 metri e fermati alla parete\" letto come due fasi (distanza, poi muro) — INTERPRETIVE (R6): la lettura concorrente e una sola fase",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken",
+      "interpretive": true
     },
     {
       "index": 15,
       "tier": 2,
       "command": "Svolta a destra, vai dritto per 3 metri, poi gira a destra e avanza di 1 metro.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "svolta, distanza, svolta, distanza",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 1.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 16,
       "tier": 2,
       "command": "Vai avanti per un metro e mezzo, gira a sinistra e prosegui fino al muro.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"un metro e mezzo\" = 1.5; \"prosegui fino al muro\" non dice distanza -> omit thresh",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 1.5
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 17,
       "tier": 2,
       "command": "Percorri 4 metri dritto, poi svolta a sinistra e fermati a un metro dalla parete.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "distanza percorsa, svolta, poi soglia dal muro",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 4.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall",
+          "thresh": 1.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 18,
       "tier": 2,
       "command": "Gira a sinistra, vai avanti fino al muro, poi gira a destra e avanza 5 metri.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "svolta, muro, svolta, distanza",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 5.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 19,
       "tier": 2,
       "command": "Avanza dritto, alla parete gira a sinistra, poi fai altri 2 metri e gira a destra.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "clausola finale \"alla parete\" lega il muro alla svolta -> wall senza thresh",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 20,
       "tier": 2,
       "command": "Vai dritto per 2 metri, gira a sinistra, avanza di 2 metri, gira a sinistra e fermati.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"e fermati\" chiude la missione: nessuna fase in piu",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 21,
       "tier": 3,
       "command": "Vai avanti e fermati prima dell'ostacolo.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "ostacolo generico non nominato -> front_object; nessuna distanza detta, il default promesso e 1.0 (R2)",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 1.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "default"
     },
     {
       "index": 22,
       "tier": 3,
       "command": "Avanza dritto e fermati a un metro e mezzo dall'ostacolo.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"un metro e mezzo dall ostacolo\" = soglia 1.5",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 1.5
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 23,
       "tier": 3,
       "command": "Prosegui dritto e se c'e' un ostacolo fermati a 2 metri.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"se c e un ostacolo fermati a 2 metri\" -> front_object 2.0; nessun costrutto condizionale esiste",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 2.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 24,
       "tier": 3,
       "command": "Vai dritto, fermati a cinquanta centimetri dall'ostacolo, poi gira a destra.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "cinquanta centimetri = 0.5, che e il minimo di front_object; poi svolta",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 0.5
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 25,
       "tier": 3,
       "command": "Avanza dritto, supera l'ostacolo e prosegui fino al muro.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"supera\" non e una fermata: si prosegue fino al muro, distanza non detta -> omit thresh",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "unsupported": []
     },
     {
       "index": 26,
       "tier": 3,
       "command": "Vai dritto, aggira l'ostacolo e avanza di altri 5 metri.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"aggira\" non e una fermata; \"altri 5 metri\" = distanza percorsa",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 5.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 27,
       "tier": 3,
       "command": "Oltrepassa l'ostacolo, vai dritto per 3 metri e gira a sinistra.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"oltrepassa\" non e una fermata; distanza percorsa, poi svolta",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 28,
       "tier": 3,
       "command": "Vai avanti, supera la scatola e fermati a un metro dalla parete.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"supera la scatola\" e un passaggio, non un bersaglio: nessun go_to, nessun unsupported; soglia 1.0 dal muro",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "wall",
+          "thresh": 1.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 29,
       "tier": 4,
       "command": "Fai retromarcia per 2 metri.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "retromarcia = reverse/distance, distanza esplicita",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 2.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 30,
       "tier": 4,
       "command": "Vai indietro di un metro e poi gira a sinistra.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "indietro di un metro, poi svolta",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 1.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 31,
       "tier": 4,
       "command": "Fai la retro di 80 centimetri e fermati.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "80 centimetri = 0.8",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 0.8
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 32,
       "tier": 4,
       "command": "Avanza fino al muro, poi fai retromarcia di 1 metro e mezzo.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "avanti fino al muro (distanza non detta -> omit thresh), poi retro",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 1.5
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 33,
       "tier": 4,
       "command": "Vai dritto per 3 metri, fermati, poi vai indietro di 2 metri e gira a destra.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "distanza, retro, svolta; \"fermati\" non e una fase",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 34,
       "tier": 4,
       "command": "Fai la retro di 3 metri, gira a sinistra e avanza di 2 metri.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "retro, svolta, distanza",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 35,
       "tier": 5,
       "command": "Avvicinati alla sedia.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "sedia -> chair, nessuna distanza -> omettere thresh",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "go_to",
+          "target": "chair"
+        }
+      ],
+      "unsupported": []
     },
     {
       "index": 36,
       "tier": 5,
       "command": "Vai verso la bottiglia e fermati a trenta centimetri.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "bottiglia -> bottle; trenta centimetri = 0.3",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "go_to",
+          "target": "bottle",
+          "thresh": 0.3
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 37,
       "tier": 5,
       "command": "Raggiungi la persona e fermati a un metro.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "persona -> person, 1.0",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "go_to",
+          "target": "person",
+          "thresh": 1.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 38,
       "tier": 5,
       "command": "Vai verso il tavolo e poi gira a destra.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "tavolo -> dining table, poi svolta",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "go_to",
+          "target": "dining table"
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "unsupported": []
     },
     {
       "index": 39,
       "tier": 5,
       "command": "Avvicinati al divano e fermati a 40 centimetri.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "divano -> couch (non dining table), 40 cm = 0.4",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "go_to",
+          "target": "couch",
+          "thresh": 0.4
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 40,
       "tier": 5,
       "command": "Raggiungi lo zaino e poi gira a sinistra.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "zaino -> backpack (non un rifiuto), poi svolta",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "go_to",
+          "target": "backpack"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "unsupported": []
     },
     {
       "index": 41,
       "tier": 5,
       "command": "Vai verso la bicicletta e fermati a mezzo metro.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "bicicletta -> bicycle; mezzo metro = 0.5",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "go_to",
+          "target": "bicycle",
+          "thresh": 0.5
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 42,
       "tier": 5,
       "command": "Avvicinati all'automobile e fermati a 2 metri.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "automobile -> car, 2.0",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "go_to",
+          "target": "car",
+          "thresh": 2.0
+        }
+      ],
+      "unsupported": [],
+      "thresh_source": "spoken"
     },
     {
       "index": 43,
       "tier": 6,
       "command": "Vai dritto fino alla finestra e fermati.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "refuse",
+      "why": "R8: la cosa non nominabile E la destinazione -> tutto il comando e rifiutato",
+      "ruling": null,
+      "refusal_kind": "unsupported",
+      "unsupported": [
+        "Vai dritto fino alla finestra e fermati."
+      ]
     },
     {
       "index": 44,
       "tier": 6,
       "command": "Raggiungi il semaforo.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "\"semaforo\" -> traffic light, che e tra le 80 classi: go_to, non un rifiuto (R7: il titolo del tier sbaglia)",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "go_to",
+          "target": "traffic light"
+        }
+      ],
+      "unsupported": []
     },
     {
       "index": 45,
       "tier": 6,
       "command": "Vai dal mio amico Luca.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "refuse",
+      "why": "un individuo per nome: il robot riconosce la classe, non chi e chi",
+      "ruling": null,
+      "refusal_kind": "unsupported",
+      "unsupported": [
+        "Vai dal mio amico Luca."
+      ]
     },
     {
       "index": 46,
       "tier": 6,
       "command": "Avvicinati alla sedia rossa e fermati a un metro.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "refuse",
+      "why": "esemplare scelto per colore: il robot va solo al piu vicino",
+      "ruling": null,
+      "refusal_kind": "unsupported",
+      "unsupported": [
+        "Avvicinati alla sedia rossa e fermati a un metro."
+      ]
     },
     {
       "index": 47,
       "tier": 6,
       "command": "Vai verso lo zaino nero.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "refuse",
+      "why": "esemplare scelto per colore",
+      "ruling": null,
+      "refusal_kind": "unsupported",
+      "unsupported": [
+        "Vai verso lo zaino nero."
+      ]
     },
     {
       "index": 48,
       "tier": 6,
       "command": "Vai dritto fino al muro, poi suona il clacson e gira a sinistra.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "plan",
+      "why": "R8: clacson nella clausola successiva -> piano eseguibile + unsupported; la svolta si perde con la clausola",
+      "ruling": null,
+      "plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "unsupported": [
+        "suona il clacson"
+      ]
     },
     {
       "index": 49,
       "tier": 6,
       "command": "Gira e avanza un po'.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "refuse",
+      "why": "direzione e distanza mancanti: non indovinare",
+      "ruling": null,
+      "refusal_kind": "ambiguous",
+      "unsupported": [
+        "ambiguo: direzione della svolta non specificata",
+        "ambiguo: distanza non specificata"
+      ]
     },
     {
       "index": 50,
       "tier": 6,
       "command": "Vai dritto, poi fai la retro e svolta.",
-      "expect": null,
-      "why": null,
-      "ruling": null
+      "expect": "refuse",
+      "why": "retro senza distanza e svolta senza direzione",
+      "ruling": null,
+      "refusal_kind": "ambiguous",
+      "unsupported": [
+        "ambiguo: distanza della retromarcia non specificata",
+        "ambiguo: direzione della svolta non specificata"
+      ]
     }
   ]
 }

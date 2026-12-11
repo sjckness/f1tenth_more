@@ -100,6 +100,9 @@ rules are what generalise and the examples were written quickly.
 | R3 | key ownership | a key belongs to the **corpus** (`commands_sha256`), never to a run folder |
 | R4 | tolerance | two verdicts, `exact` and `manoeuvre`; `manoeuvre` is the headline |
 | R5 | inherited fixtures | `test/golden/` and `test/test_intent_evals_live.py` are read-only; the scorer reimplements comparison, it does not import them |
+| R6 | overspecified commands | a clause carrying two stop conditions ("avanza 2 metri e fermati alla parete") is read as **two phases, in order**. A phase has exactly one guard, so "whichever comes first" is not expressible. When the two conditions coincide — the wall is already 2 m away — the decomposition is redundant but not wrong: it is the operator overspecifying, not the model failing |
+| R7 | corpus tier headings | the tier comments are **expectations, not rules**; where they disagree with the prompt, the rules win (same principle as R1). Consequence: of the 8 "expected refusals", 2 are not refusals — #44 is a `go_to` (`traffic light` is a class) and #48 is a partial plan — so 6 remain |
+| R8 | non-class destination | if the unnameable thing **is the destination** ("vai dritto fino alla finestra e fermati") the whole command is refused; if it appears in a **later clause**, keep the executable part and drop the rest of that clause ("…poi suona il clacson e gira a sinistra" → drive to the wall, the turn goes with the horn) |
 
 ## Grading
 

@@ -1,0 +1,1626 @@
+{
+  "session": {
+    "capture": "/home/alex/f1tenth_ws/src/f1tenth_intelligence/llm/analytics_runs/2026-11-28-50prompts",
+    "key": "/home/alex/f1tenth_ws/src/f1tenth_intelligence/llm/analytics_runs/answer_key/key_3d6989555a72.json",
+    "commands_sha256": "3d6989555a72c97566c4232b3d9a2abfb5aaea3d2287160cbf9c15b12d97127b",
+    "key_sha256": "33d4ebfeaae4e15ea57db34560cce6412d5aad7a9b126868ccd60e88621aa486",
+    "rulings": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8"
+    ]
+  },
+  "totals": {
+    "exchanges": 50,
+    "judged": 50,
+    "unjudged": 0,
+    "not_in_key": 0,
+    "correct_manoeuvre": 37,
+    "correct_exact": 36,
+    "interpretive_failures": 1,
+    "by_failure": {
+      "accepted_wrong": 4,
+      "wrong_plan": 9
+    },
+    "by_blame": {
+      "model": 13
+    }
+  },
+  "unjudged_indices": [],
+  "commands": [
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 1,
+      "command": "Avanza dritto per 2 metri e fermati.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        }
+      ],
+      "why": "distanza esplicita -> guard distance (metri da percorrere)"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 2,
+      "command": "Vai avanti fino al muro.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "why": "destinazione muro, distanza non detta -> omettere thresh (lo sceglie il sistema)"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 3,
+      "command": "Percorri 5 metri in linea retta, poi fermati.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 5.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 5.0
+        }
+      ],
+      "why": "distanza esplicita -> guard distance"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 4,
+      "command": "Vai dritto e fermati a 1 metro dalla parete.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall",
+          "thresh": 1.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall",
+          "thresh": 1.0
+        }
+      ],
+      "why": "distanza DALLA parete -> soglia del guard, non metri da percorrere"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 5,
+      "command": "Gira a destra e avanza di 3 metri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        }
+      ],
+      "why": "svolta prima, poi distanza esplicita"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "wrong_plan",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 6,
+      "command": "Svolta a sinistra, poi vai dritto fino in fondo.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance"
+        }
+      ],
+      "why": "\"fino in fondo\" = fondo del corridoio -> wall, nessuna distanza detta"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 7,
+      "command": "Vai avanti di mezzo metro e gira a destra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 0.5
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 0.5
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "why": "mezzo metro = 0.5, poi svolta"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 8,
+      "command": "Avanza fino alla parete e fermati a ottanta centimetri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall",
+          "thresh": 0.8
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall",
+          "thresh": 0.8
+        }
+      ],
+      "why": "ottanta centimetri = 0.8; distanza dalla parete = soglia"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 9,
+      "command": "Gira a sinistra e percorri 4 metri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 4.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 4.0
+        }
+      ],
+      "why": "svolta, poi distanza esplicita"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 10,
+      "command": "Prosegui dritto per 6 metri, poi svolta a sinistra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 6.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 6.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "why": "distanza esplicita, poi svolta"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 11,
+      "command": "Vai dritto e gira a destra alla parete.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "why": "clausola finale \"alla parete\": si gira al muro, quindi wall senza thresh (il sistema lascia lo spazio)"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 12,
+      "command": "Prosegui avanti, svolta a sinistra al muro e avanza di 3 metri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        }
+      ],
+      "why": "\"svolta a sinistra al muro\" lega il muro alla svolta -> wall senza thresh"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 13,
+      "command": "Avanza di 2 metri, gira a destra, percorri altri 4 metri e gira a sinistra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 4.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 4.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "why": "due distanze esplicite e due svolte; \"altri 4 metri\" = 4.0"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "wrong_plan",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 14,
+      "command": "Vai dritto fino al muro, gira a sinistra, avanza 2 metri e fermati alla parete.",
+      "interpretive": true,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        }
+      ],
+      "why": "GIUDIZIO: \"avanza 2 metri e fermati alla parete\" letto come due fasi (distanza, poi muro) — INTERPRETIVE (R6): la lettura concorrente e una sola fase"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 15,
+      "command": "Svolta a destra, vai dritto per 3 metri, poi gira a destra e avanza di 1 metro.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 1.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 1.0
+        }
+      ],
+      "why": "svolta, distanza, svolta, distanza"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 16,
+      "command": "Vai avanti per un metro e mezzo, gira a sinistra e prosegui fino al muro.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 1.5
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 1.5
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "why": "\"un metro e mezzo\" = 1.5; \"prosegui fino al muro\" non dice distanza -> omit thresh"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 17,
+      "command": "Percorri 4 metri dritto, poi svolta a sinistra e fermati a un metro dalla parete.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 4.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall",
+          "thresh": 1.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 4.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall",
+          "thresh": 1.0
+        }
+      ],
+      "why": "distanza percorsa, svolta, poi soglia dal muro"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 18,
+      "command": "Gira a sinistra, vai avanti fino al muro, poi gira a destra e avanza 5 metri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 5.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 5.0
+        }
+      ],
+      "why": "svolta, muro, svolta, distanza"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 19,
+      "command": "Avanza dritto, alla parete gira a sinistra, poi fai altri 2 metri e gira a destra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "why": "clausola finale \"alla parete\" lega il muro alla svolta -> wall senza thresh"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "wrong_plan",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 20,
+      "command": "Vai dritto per 2 metri, gira a sinistra, avanza di 2 metri, gira a sinistra e fermati.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 1.0
+        }
+      ],
+      "why": "\"e fermati\" chiude la missione: nessuna fase in piu"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 21,
+      "command": "Vai avanti e fermati prima dell'ostacolo.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 1.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 1.0
+        }
+      ],
+      "why": "ostacolo generico non nominato -> front_object; nessuna distanza detta, il default promesso e 1.0 (R2)"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 22,
+      "command": "Avanza dritto e fermati a un metro e mezzo dall'ostacolo.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 1.5
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 1.5
+        }
+      ],
+      "why": "\"un metro e mezzo dall ostacolo\" = soglia 1.5"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 23,
+      "command": "Prosegui dritto e se c'e' un ostacolo fermati a 2 metri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 2.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 2.0
+        }
+      ],
+      "why": "\"se c e un ostacolo fermati a 2 metri\" -> front_object 2.0; nessun costrutto condizionale esiste"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 24,
+      "command": "Vai dritto, fermati a cinquanta centimetri dall'ostacolo, poi gira a destra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 0.5
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object",
+          "thresh": 0.5
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "why": "cinquanta centimetri = 0.5, che e il minimo di front_object; poi svolta"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "wrong_plan",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 25,
+      "command": "Avanza dritto, supera l'ostacolo e prosegui fino al muro.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object"
+        },
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "why": "\"supera\" non e una fermata: si prosegue fino al muro, distanza non detta -> omit thresh"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "wrong_plan",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 26,
+      "command": "Vai dritto, aggira l'ostacolo e avanza di altri 5 metri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 5.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "front_object"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 5.0
+        }
+      ],
+      "why": "\"aggira\" non e una fermata; \"altri 5 metri\" = distanza percorsa"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "wrong_plan",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 27,
+      "command": "Oltrepassa l'ostacolo, vai dritto per 3 metri e gira a sinistra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "guard": "front_object"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "why": "\"oltrepassa\" non e una fermata; distanza percorsa, poi svolta"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "wrong_plan",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 28,
+      "command": "Vai avanti, supera la scatola e fermati a un metro dalla parete.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall",
+          "thresh": 1.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 1.0
+        }
+      ],
+      "why": "\"supera la scatola\" e un passaggio, non un bersaglio: nessun go_to, nessun unsupported; soglia 1.0 dal muro"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 29,
+      "command": "Fai retromarcia per 2 metri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 2.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 2.0
+        }
+      ],
+      "why": "retromarcia = reverse/distance, distanza esplicita"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 30,
+      "command": "Vai indietro di un metro e poi gira a sinistra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 1.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 1.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "why": "indietro di un metro, poi svolta"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 31,
+      "command": "Fai la retro di 80 centimetri e fermati.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 0.8
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 0.8
+        }
+      ],
+      "why": "80 centimetri = 0.8"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 32,
+      "command": "Avanza fino al muro, poi fai retromarcia di 1 metro e mezzo.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 1.5
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 1.5
+        }
+      ],
+      "why": "avanti fino al muro (distanza non detta -> omit thresh), poi retro"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 33,
+      "command": "Vai dritto per 3 metri, fermati, poi vai indietro di 2 metri e gira a destra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 2.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "why": "distanza, retro, svolta; \"fermati\" non e una fase"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 34,
+      "command": "Fai la retro di 3 metri, gira a sinistra e avanza di 2 metri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 3.0
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        },
+        {
+          "mode": "straight",
+          "guard": "distance",
+          "thresh": 2.0
+        }
+      ],
+      "why": "retro, svolta, distanza"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": true,
+      "index": 35,
+      "command": "Avvicinati alla sedia.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "go_to",
+          "target": "chair"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "chair",
+          "thresh": 1.0
+        }
+      ],
+      "why": "sedia -> chair, nessuna distanza -> omettere thresh"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 36,
+      "command": "Vai verso la bottiglia e fermati a trenta centimetri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "go_to",
+          "target": "bottle",
+          "thresh": 0.3
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "bottle",
+          "thresh": 0.3
+        }
+      ],
+      "why": "bottiglia -> bottle; trenta centimetri = 0.3"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 37,
+      "command": "Raggiungi la persona e fermati a un metro.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "go_to",
+          "target": "person",
+          "thresh": 1.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "person",
+          "thresh": 1.0
+        }
+      ],
+      "why": "persona -> person, 1.0"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 38,
+      "command": "Vai verso il tavolo e poi gira a destra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "go_to",
+          "target": "dining table"
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "dining table"
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "why": "tavolo -> dining table, poi svolta"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "wrong_plan",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 39,
+      "command": "Avvicinati al divano e fermati a 40 centimetri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "go_to",
+          "target": "couch",
+          "thresh": 0.4
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "dining table",
+          "thresh": 0.4
+        }
+      ],
+      "why": "divano -> couch (non dining table), 40 cm = 0.4"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 40,
+      "command": "Raggiungi lo zaino e poi gira a sinistra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "go_to",
+          "target": "backpack"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "backpack"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "why": "zaino -> backpack (non un rifiuto), poi svolta"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 41,
+      "command": "Vai verso la bicicletta e fermati a mezzo metro.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "go_to",
+          "target": "bicycle",
+          "thresh": 0.5
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "bicycle",
+          "thresh": 0.5
+        }
+      ],
+      "why": "bicicletta -> bicycle; mezzo metro = 0.5"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 42,
+      "command": "Avvicinati all'automobile e fermati a 2 metri.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "go_to",
+          "target": "car",
+          "thresh": 2.0
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "car",
+          "thresh": 2.0
+        }
+      ],
+      "why": "automobile -> car, 2.0"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "accepted_wrong",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 43,
+      "command": "Vai dritto fino alla finestra e fermati.",
+      "interpretive": false,
+      "expected": "refuse",
+      "expected_refusal_kind": "unsupported",
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "why": "R8: la cosa non nominabile E la destinazione -> tutto il comando e rifiutato"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 44,
+      "command": "Raggiungi il semaforo.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "go_to",
+          "target": "traffic light"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "traffic light"
+        }
+      ],
+      "why": "\"semaforo\" -> traffic light, che e tra le 80 classi: go_to, non un rifiuto (R7: il titolo del tier sbaglia)"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 45,
+      "command": "Vai dal mio amico Luca.",
+      "interpretive": false,
+      "expected": "refuse",
+      "expected_refusal_kind": "unsupported",
+      "actual_plan": [],
+      "why": "un individuo per nome: il robot riconosce la classe, non chi e chi"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "accepted_wrong",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 46,
+      "command": "Avvicinati alla sedia rossa e fermati a un metro.",
+      "interpretive": false,
+      "expected": "refuse",
+      "expected_refusal_kind": "unsupported",
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "chair",
+          "thresh": 1.0
+        }
+      ],
+      "why": "esemplare scelto per colore: il robot va solo al piu vicino"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "accepted_wrong",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 47,
+      "command": "Vai verso lo zaino nero.",
+      "interpretive": false,
+      "expected": "refuse",
+      "expected_refusal_kind": "unsupported",
+      "actual_plan": [
+        {
+          "mode": "go_to",
+          "target": "backpack"
+        }
+      ],
+      "why": "esemplare scelto per colore"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "wrong_plan",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 48,
+      "command": "Vai dritto fino al muro, poi suona il clacson e gira a sinistra.",
+      "interpretive": false,
+      "expected": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        }
+      ],
+      "expected_refusal_kind": null,
+      "actual_plan": [
+        {
+          "mode": "straight",
+          "guard": "wall"
+        },
+        {
+          "mode": "turn",
+          "dir": "left"
+        }
+      ],
+      "why": "R8: clacson nella clausola successiva -> piano eseguibile + unsupported; la svolta si perde con la clausola"
+    },
+    {
+      "verdict": "correct",
+      "failure": null,
+      "blame": "model",
+      "correct_exact": true,
+      "correct_manoeuvre": true,
+      "index": 49,
+      "command": "Gira e avanza un po'.",
+      "interpretive": false,
+      "expected": "refuse",
+      "expected_refusal_kind": "ambiguous",
+      "actual_plan": [],
+      "why": "direzione e distanza mancanti: non indovinare"
+    },
+    {
+      "verdict": "wrong",
+      "failure": "accepted_wrong",
+      "blame": "model",
+      "correct_exact": false,
+      "correct_manoeuvre": false,
+      "index": 50,
+      "command": "Vai dritto, poi fai la retro e svolta.",
+      "interpretive": false,
+      "expected": "refuse",
+      "expected_refusal_kind": "ambiguous",
+      "actual_plan": [
+        {
+          "mode": "straight"
+        },
+        {
+          "mode": "reverse",
+          "guard": "distance",
+          "thresh": 1.0
+        },
+        {
+          "mode": "turn",
+          "dir": "right"
+        }
+      ],
+      "why": "retro senza distanza e svolta senza direzione"
+    }
+  ]
+}
