@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Can the office world run a given LLM mission? Answered from the SDF, no simulator.
 
+    sim/isaac/tools/office_missions.py --spec LAYOUT.yaml --missions MISSIONS.yaml [--json DIR]
     sim/isaac/tools/office_missions.py [--sdf PATH] [--grid 0.05] [--json DIR]
                                        [--only M-A,M-B] [--no-tables]
 
@@ -80,8 +81,11 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from sdf_to_usd import (DEFAULT_FUEL, DEFAULT_MODELS, DEFAULT_SDF, mesh_triangles,  # noqa: E402
-                        parse_world, resolve_uri)
+try:
+    from sdf_to_usd import (DEFAULT_FUEL, DEFAULT_MODELS, DEFAULT_SDF, mesh_triangles,  # noqa: E402
+                            parse_world, resolve_uri)
+except ImportError:             # --spec needs neither the SDF reader nor its mesh libraries
+    DEFAULT_FUEL = DEFAULT_MODELS = DEFAULT_SDF = ''
 
 RES_DEFAULT = 0.05
 LIDAR_Z = (0.05, 0.35)          # the scan plane is 0.19 m up; a 0.3 m band around it
@@ -334,8 +338,8 @@ class Grid:
             sub[:] = value
 
     def ij(self, x, y):
-        i = int(np.clip((x - self.origin[0]) / self.res, 0, self.shape[0] - 1))
-        j = int(np.clip((y - self.origin[1]) / self.res, 0, self.shape[1] - 1))
+        i = min(max(int((x - self.origin[0]) / self.res), 0), self.shape[0] - 1)
+        j = min(max(int((y - self.origin[1]) / self.res), 0), self.shape[1] - 1)
         return i, j
 
     def xy(self, i, j):
@@ -402,7 +406,9 @@ class Grid:
             return 0.0, 0.0, None
         for k in range(1, int(d / self.res)):
             f = k * self.res / d
-            if f > 0.85:                 # the last stretch is the target itself
+            # The last stretch is the target itself. It used to be the last 15 % of the range:
+            # at 7 m that is 1.05 m, and a wall in it went unnoticed.
+            if d - k * self.res < 0.45:
                 break
             h = float(self.at(self.hmax, x + f * (tx - x), y + f * (ty - y)))
             if h > CAM_Z + (top - CAM_Z) * f + 0.02:
@@ -790,8 +796,14 @@ def main() -> int:
     ap.add_argument('--json', default='', help='write map_geo.json / results.json here')
     ap.add_argument('--only', default='', help='comma-separated mission ids')
     ap.add_argument('--no-tables', action='store_true', help='skip the inventory and door tables')
+    ap.add_argument('--spec', default='', help='layout.yaml: check missions on a layout SPEC '
+                    'instead of an SDF (see office_spec.py)')
+    ap.add_argument('--missions', default='', help='missions.yaml, with --spec')
     args = ap.parse_args()
 
+    if args.spec:
+        import office_spec
+        return office_spec.main(args)
     models, meta = parse_world(args.sdf)
     grid = Grid(models, args.models_dir, args.fuel_cache, args.grid)
     print(f"{meta['world']}: {meta['models']} models, grid {grid.shape} at {grid.res} m, "

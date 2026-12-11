@@ -1,0 +1,142 @@
+# Missioni lunghe per office v2. Un passo = una fase dell'intento LLM (una "mossa").
+#   [dist, m]   [wall, soglia]   [turn, left|right]   [go_to, classe, id atteso, soglia?]
+#   [door, left|right|null, id atteso]
+# people.role: target (nominata nel comando) | static | walking (NON nominate: ostacoli)
+missions:
+  - id: L5-1
+    level: L5
+    start: S_chair
+    prompt: "Walk down the corridor to the chair and stop two meters away from it, turn left, go straight to the wall, turn left again, then go to the person."
+    steps: [[go_to, chair, chair_SE, 2.0], [turn, left], [wall, 3.0], [turn, left], [go_to, person, guide]]
+    people: [{id: guide, role: target, at: [6.2, 8.7]}]
+  - id: L5-2
+    level: L5
+    start: N_back
+    prompt: "Go straight until you reach the wall, turn right, continue to the next wall, turn right again and walk over to the person."
+    steps: [[wall, 3.0], [turn, right], [wall, 3.0], [turn, right], [go_to, person, guide]]
+    people: [{id: guide, role: target, at: [11.5, 4.7]}]
+  - id: L5-3
+    level: L5
+    start: W_back
+    prompt: "Head to the chair at the end and stop two meters before it, turn right, go on until the wall, turn right, then go to the person standing in the hallway."
+    steps: [[go_to, chair, chair_K, 2.0], [turn, right], [wall, 3.0], [turn, right], [go_to, person, guide]]
+    people: [{id: guide, role: target, at: [2.2, 5.2]}]
+  - id: L5-4
+    level: L5
+    start: [1.0, 1.55, 0]
+    prompt: "Go forward two meters, enter the door on your left, walk straight for four meters, turn left at the wall, and go to the chair."
+    steps: [[dist, 2.0], [door, left, A_S], [dist, 4.0], [turn, left], [go_to, chair, chair_NW]]
+  - id: L5-5
+    level: L5
+    tags: [duplicati]
+    start: W_south
+    prompt: "Go to the wall and turn right, go forward two and a half meters, enter the door on the left and stop at the chair."
+    steps: [[wall, 3.0], [turn, right], [dist, 2.5], [door, left, N2], [go_to, chair, null]]
+  - id: L5-6
+    level: L5
+    tags: [persona ferma non nominata]
+    start: W_back
+    prompt: "Go to the chair and stop two meters from it, turn right, keep going to the wall, turn right again, and go straight for three meters."
+    steps: [[go_to, chair, chair_K, 2.0], [turn, right], [wall, 3.0], [turn, right], [dist, 3.0]]
+    people: [{id: passante, role: static, at: [1.0, 0.7]}]
+
+  - id: L7-1
+    level: L7
+    start: N_mid
+    prompt: "Walk straight to the wall and turn right, go on to the next wall and turn right, go straight and stop two and a half meters from the wall, turn left, and finally go to the person."
+    steps: [[wall, 3.0], [turn, right], [wall, 3.0], [turn, right], [wall, 2.5], [turn, left], [go_to, person, guide]]
+    people: [{id: guide, role: target, at: [11.8, 0.6]}]
+  - id: L7-2
+    level: L7
+    start: W_back
+    prompt: "Go to the chair and stop two meters from it, turn right, go straight to the wall, turn right, continue until you are two and a half meters from the wall, turn left and go to the chair."
+    steps: [[go_to, chair, chair_K, 2.0], [turn, right], [wall, 3.0], [turn, right], [wall, 2.5], [turn, left], [go_to, chair, chair_NW]]
+  - id: L7-3
+    level: L7
+    start: [1.0, 1.55, 0]
+    prompt: "Go forward two meters, go through the door on the left, walk straight for three and a half meters, turn right at the wall, go forward three meters, enter the door on the left and go to the couch."
+    steps: [[dist, 2.0], [door, left, A_S], [dist, 3.5], [turn, right], [dist, 3.0], [door, left, N3], [go_to, couch, couch_N3]]
+  - id: L7-4
+    level: L7
+    tags: [duplicati]
+    start: S_chair
+    prompt: "Go to the chair and stop two meters away, turn left, go straight to the wall, turn left, go forward two and a half meters, enter the door on your right and go to the chair."
+    steps: [[go_to, chair, chair_SE, 2.0], [turn, left], [wall, 3.0], [turn, left], [dist, 2.5], [door, right, N2], [go_to, chair, null]]
+  - id: L7-5
+    level: L7
+    tags: [persona in cammino]
+    start: N_mid
+    prompt: "Go to the couch and stop two meters from it, turn right, go to the wall, turn right, go straight and stop two and a half meters from the wall, turn right, and go straight for two meters."
+    steps: [[go_to, couch, couch_L, 2.0], [turn, right], [wall, 3.0], [turn, right], [wall, 2.5], [turn, right], [dist, 2.0]]
+    people: [{id: passante, role: walking, at: [10.0, 9.6], to: [13.0, 9.0]}]
+
+  - id: L10-1
+    level: L10
+    start: S_turn
+    prompt: "Turn left, go straight to the wall and turn right, walk to the next wall and turn right, go to the wall and turn right again, go straight and stop two and a half meters from the wall, turn right and go to the couch."
+    steps: [[turn, left], [wall, 3.0], [turn, right], [wall, 3.0], [turn, right], [wall, 3.0], [turn, right], [wall, 2.5], [turn, right], [go_to, couch, couch_NE]]
+  - id: L10-2
+    level: L10
+    start: [1.0, 1.55, 0]
+    prompt: "Go forward two meters, enter the door on the left, walk straight for four meters, turn right at the wall, go forward one meter, enter the door on the right, walk straight for four meters, turn left, go to the chair and stop two meters from it, then turn left."
+    steps: [[dist, 2.0], [door, left, A_S], [dist, 4.0], [turn, right], [dist, 1.0], [door, right, B_N], [dist, 4.0], [turn, left], [go_to, chair, chair_SE, 2.0], [turn, left]]
+  - id: L10-3
+    level: L10
+    start: N_east
+    prompt: "Go forward one and a half meters, enter the door on the left, walk straight for four meters, turn right, go forward one meter, enter the door on the right, walk straight for four meters, turn left, go to the chair and stop two meters from it, then turn left."
+    steps: [[dist, 1.5], [door, left, B_N], [dist, 4.0], [turn, right], [dist, 1.0], [door, right, A_S], [dist, 4.0], [turn, left], [go_to, chair, chair_NW, 2.0], [turn, left]]
+  - id: L10-4
+    level: L10
+    tags: [persona ferma non nominata, duplicati]
+    start: B_in
+    prompt: "Go forward one and a half meters, go through the door, turn left at the wall, go to the chair and stop two meters from it, turn left, go straight to the wall, turn left, go forward two meters, enter the door on the right and go to the chair."
+    steps: [[dist, 1.5], [door, null, B_S], [turn, left], [go_to, chair, chair_SE, 2.0], [turn, left], [wall, 3.0], [turn, left], [dist, 2.0], [door, right, N2], [go_to, chair, null]]
+    people: [{id: passante, role: static, at: [13.4, 5.2]}]
+
+  # --- candidate scartate: naturali da dire, ma lo stack di oggi non le regge (sezione 7)
+  - id: X1
+    level: X
+    tags: [settore porta]
+    start: N_mid
+    prompt: "Walk straight to the wall and turn right, go on to the next wall and turn right, go straight and stop two and a half meters from the wall, turn left, then turn right at the wall, go forward three meters, enter the door on the right and go to the couch."
+    steps: [[wall, 3.0], [turn, right], [wall, 3.0], [turn, right], [wall, 2.5], [turn, left], [turn, right], [dist, 3.0], [door, right, A_S], [go_to, couch, couch_A]]
+  - id: X2
+    level: X
+    tags: [go_to intermedio]
+    start: S_chair
+    prompt: "Go to the chair, turn left, go straight to the wall, turn left and go to the person."
+    steps: [[go_to, chair, chair_SE], [turn, left], [wall, 3.0], [turn, left], [go_to, person, guide]]
+    people: [{id: guide, role: target, at: [6.2, 8.7]}]
+  - id: X3
+    level: X
+    tags: [go_to intermedio, oltre X]
+    start: S_west
+    prompt: "Go to the person, then walk past them to the wall, turn left and go to the couch."
+    steps: [[go_to, person, guide], [wall, 3.0], [turn, left], [go_to, couch, couch_NE]]
+    people: [{id: guide, role: target, at: [6.5, 1.55]}]
+  - id: X4
+    level: X
+    tags: [porta ordinale]
+    start: [1.0, 1.55, 0]
+    prompt: "Go forward two meters, take the second door on the left, walk straight for four meters, turn left and go to the chair."
+    steps: [[dist, 2.0], [door, left, B_S], [dist, 4.0], [turn, left], [go_to, chair, chair_NW]]
+  - id: X5
+    level: X
+    tags: [svolta a un'apertura]
+    start: N_mid
+    prompt: "Walk down the hallway, turn right at the first corridor, go to the wall, turn right and go to the person."
+    steps: [[turn, right, corr_E], [wall, 3.0], [turn, right], [go_to, person, guide]]
+    people: [{id: guide, role: target, at: [5.0, 1.5]}]
+  - id: X6
+    level: X
+    tags: [gira a X]
+    start: S_west
+    prompt: "Turn left at the couch into the office, walk straight for four meters, turn right at the wall and go to the person."
+    steps: [[unsupported, "gira a X: turn parte solo davanti a un muro, il divano non e' un evento"], [dist, 4.0], [turn, right], [go_to, person, guide]]
+    people: [{id: guide, role: target, at: [9.5, 8.7]}]
+  - id: X7
+    level: X
+    tags: [uscire da una stanza]
+    start: W_south
+    prompt: "Go to the wall and turn right, go forward two and a half meters, enter the door on the left, go to the chair, then leave the room and go to the couch."
+    steps: [[wall, 3.0], [turn, right], [dist, 2.5], [door, left, N2], [go_to, chair, null], [unsupported, "nessuna inversione di marcia: dopo go_to l'auto e' a 0.6 m dalla sedia, e la porta e' dietro"], [go_to, couch, couch_NE]]

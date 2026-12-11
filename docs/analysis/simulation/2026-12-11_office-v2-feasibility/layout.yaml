@@ -1,0 +1,116 @@
+# Office v2: spec di layout. Unica fonte di verita' del mondo (2026-12-11, solo piano: la
+# scena non e' ancora costruita). Da qui si generano USD (Isaac), SDF (Gazebo), map_geo,
+# etichette semantiche e ground truth; oggi la legge solo sim/isaac/tools/office_missions.py.
+#
+# Metri, x est, y nord, gradi CCW. Muri = linea d'asse; `gap` = apertura nel muro (porta o
+# passaggio largo). Le quote sono scelte dai vincoli della sezione 2 del report:
+#   corridoi  2.98 m netti  wall_turn parte a 3.35 m dal muro e chiude ~2.4 m dal muro
+#   porte     1.0-1.1 m     dentro la banda nominale 0.7-1.4 m del rilevatore
+#   passaggi  >= 2.6 m      sopra 1.5 m: il rilevatore non li scambia per porte
+name: office_v2
+wall_thickness: 0.12
+wall_height: 2.8
+
+rooms:                       # rettangoli [x0, y0, x1, y1]; l'ordine e' l'id nella griglia
+  corr_S:  {rect: [0.0, 0.0, 14.0, 3.1],     label: "corridoio S", kind: corridor}
+  corr_N:  {rect: [0.0, 7.2, 14.0, 10.3],    label: "corridoio N", kind: corridor}
+  corr_W:  {rect: [0.0, 3.1, 3.1, 7.2],      label: "corridoio W", kind: corridor}
+  corr_E:  {rect: [10.9, 3.1, 14.0, 7.2],    label: "corridoio E", kind: corridor}
+  A:       {rect: [3.1, 3.1, 7.0, 7.2],      label: "A ufficio", kind: room}
+  B:       {rect: [7.0, 3.1, 10.9, 7.2],     label: "B ufficio", kind: room}
+  N1:      {rect: [0.0, 10.3, 4.6, 14.5],    label: "N1 ufficio", kind: room}
+  N2:      {rect: [4.6, 10.3, 9.4, 14.5],    label: "N2 sala riunioni", kind: room}
+  N3:      {rect: [9.4, 10.3, 14.0, 14.5],   label: "N3 ufficio", kind: room}
+  lounge:  {rect: [14.0, 2.6, 18.4, 10.3],   label: "lounge (aperta)", kind: open}
+  kitchen: {rect: [-4.4, 0.0, 0.0, 7.0],     label: "cucina (aperta)", kind: open}
+
+# material: opaque | glass_real (opaco in modo base, vetro in modo `real`)
+walls:
+  - {id: S,        seg: [-4.4, 0.0, 14.0, 0.0],   material: opaque}
+  - {id: E_low,    seg: [14.0, 0.0, 14.0, 10.3],  material: opaque}
+  - {id: L_S,      seg: [14.0, 2.6, 18.4, 2.6],   material: opaque}
+  - {id: L_E,      seg: [18.4, 2.6, 18.4, 10.3],  material: glass_real}
+  - {id: N_corr,   seg: [0.0, 10.3, 18.4, 10.3],  material: opaque}
+  - {id: W_up,     seg: [0.0, 0.0, 0.0, 14.5],    material: opaque}
+  - {id: K_N,      seg: [-4.4, 7.0, 0.0, 7.0],    material: opaque}
+  - {id: K_W,      seg: [-4.4, 0.0, -4.4, 7.0],   material: glass_real}
+  - {id: blk_S,    seg: [3.1, 3.1, 10.9, 3.1],    material: opaque}
+  - {id: blk_N,    seg: [3.1, 7.2, 10.9, 7.2],    material: opaque}
+  - {id: blk_W,    seg: [3.1, 3.1, 3.1, 7.2],     material: opaque}
+  - {id: blk_E,    seg: [10.9, 3.1, 10.9, 7.2],   material: opaque}
+  - {id: blk_mid,  seg: [7.0, 3.1, 7.0, 7.2],     material: glass_real}
+  - {id: N_top,    seg: [0.0, 14.5, 14.0, 14.5],  material: opaque}
+  - {id: N12,      seg: [4.6, 10.3, 4.6, 14.5],   material: opaque}
+  - {id: N23,      seg: [9.4, 10.3, 9.4, 14.5],   material: opaque}
+  - {id: N3_E,     seg: [14.0, 10.3, 14.0, 14.5], material: opaque}
+
+# Passaggi larghi: non sono porte (nessun enter_door), si attraversano con straight.
+passages:
+  - {id: lounge_N, wall: E_low, at: 8.75, width: 2.98}
+  - {id: lounge_W, wall: E_low, at: 4.7,  width: 2.6}
+  - {id: kitch_S,  wall: W_up,  at: 1.55, width: 2.98}
+  - {id: kitch_E,  wall: W_up,  at: 4.7,  width: 2.6}
+
+# Porte: telaio senza anta (o anta tolta). `at` = coordinata lungo il muro.
+doors:
+  - {id: A_S,  wall: blk_S,   at: 5.05, width: 1.10, rooms: [corr_S, A]}
+  - {id: B_S,  wall: blk_S,   at: 9.20, width: 1.10, rooms: [corr_S, B]}
+  - {id: A_N,  wall: blk_N,   at: 5.05, width: 1.10, rooms: [corr_N, A]}
+  - {id: B_N,  wall: blk_N,   at: 9.20, width: 1.10, rooms: [corr_N, B]}
+  - {id: N1,   wall: N_corr,  at: 2.40, width: 1.00, rooms: [corr_N, N1]}
+  - {id: N2,   wall: N_corr,  at: 7.00, width: 1.00, rooms: [corr_N, N2]}
+  - {id: N3,   wall: N_corr,  at: 10.80, width: 1.00, rooms: [corr_N, N3]}
+
+# cls = classe YOLO attesa; landmark: true = go_to ci puo' andare. size = [x, y, z] gia' ruotata.
+objects:
+  - {id: chair_SE, cls: chair, landmark: true, at: [13.60, 1.30], size: [0.60, 0.60, 0.90], asset: sedie_chair}
+  - {id: chair_NW, cls: chair, landmark: true, at: [0.42, 8.75],  size: [0.60, 0.60, 0.90], asset: sedie_chair}
+  - {id: chair_K,  cls: chair, landmark: true, at: [-4.00, 1.55], size: [0.60, 0.60, 0.90], asset: sedie_chair}
+  - {id: chair_L,  cls: chair, landmark: true, at: [16.10, 3.02], size: [0.60, 0.60, 0.90], asset: sedie_chair}
+  - {id: couch_A,  cls: couch, landmark: true, at: [3.60, 5.60],  size: [0.82, 2.04, 0.79], asset: Dellwood_Sofa}
+  - {id: couch_NE, cls: couch, landmark: true, at: [12.75, 9.80], size: [2.04, 0.82, 0.79], asset: Dellwood_Sofa}
+  - {id: couch_L,  cls: couch, landmark: true, at: [17.92, 8.75], size: [0.82, 2.04, 0.79], asset: Dellwood_Sofa}
+  - {id: chair_N1, cls: chair, landmark: true, at: [2.40, 14.10], size: [0.60, 0.60, 0.90], asset: sedie_chair}
+  - {id: couch_N3, cls: couch, landmark: true, at: [10.80, 14.00], size: [2.04, 0.82, 0.79], asset: Dellwood_Sofa}
+  # zone con duplicati voluti
+  - {id: chair_L2, cls: chair, landmark: true, at: [15.00, 3.02], size: [0.60, 0.60, 0.90], asset: sedie_chair}
+  - {id: chair_N2a, cls: chair, landmark: true, at: [6.60, 12.75], size: [0.60, 0.60, 0.90], asset: dellwood_diningchair}
+  - {id: chair_N2b, cls: chair, landmark: true, at: [7.40, 12.75], size: [0.60, 0.60, 0.90], asset: dellwood_diningchair}
+  # arredo di sfondo (mai destinazione)
+  - {id: table_N2, cls: dining table, at: [7.00, 13.75], size: [1.40, 1.30, 0.75], asset: dellwood_diningtable}
+  - {id: desk_N1,  cls: other, at: [0.50, 12.60], size: [0.80, 1.80, 0.75], asset: desk_01}
+  - {id: fridge_K, cls: refrigerator, at: [-3.95, 6.55], size: [0.75, 0.70, 1.80], asset: ArchVis fridge}
+  - {id: counter_K, cls: other, at: [-4.04, 4.60], size: [0.60, 2.00, 0.90], asset: ArchVis kitchen counter}
+  - {id: plant_L,  cls: potted plant, at: [18.00, 3.02], size: [0.60, 0.60, 1.20], asset: SM_Plant03}
+  - {id: desk_B,   cls: other, at: [7.40, 5.60],  size: [0.60, 1.60, 0.75], asset: desk_01}
+  - {id: desk_N3,  cls: other, at: [13.60, 12.40], size: [0.60, 1.80, 0.75], asset: desk_01}
+
+lights:                       # sphere_light a 2.6 m; regola: nessun waypoint oltre 5 m
+  z: 2.6
+  at: [[1.55, 1.55], [5.0, 1.55], [8.5, 1.55], [12.4, 1.55], [1.55, 5.15], [12.4, 5.15],
+       [1.55, 8.75], [5.0, 8.75], [8.5, 8.75], [12.4, 8.75], [5.05, 5.15], [8.95, 5.15],
+       [2.3, 12.4], [7.0, 12.0], [11.7, 12.4], [16.2, 8.5], [16.2, 5.0], [-2.2, 1.55], [-2.2, 4.9]]
+
+modes:
+  base: {walls: opaque, floor: matte, dome_intensity: 400, sphere_intensity: 30000}
+  real: {walls: glass_real -> vetro (LiDAR PhysX lo vede lo stesso, la camera no),
+         floor: lucido (roughness 0.15), dome_intensity: 100, sphere_intensity: 8000,
+         spegni_una_luce_su: 3}
+
+spawns:                      # [x, y, yaw]
+  S_west:  [2.2, 1.55, 0]
+  S_mid:   [6.4, 1.55, 0]
+  S_east:  [11.6, 1.55, 180]
+  S_back:  [8.6, 1.55, 180]
+  N_west:  [1.6, 8.75, 0]
+  N_mid:   [8.2, 8.75, 0]
+  N_east:  [12.2, 8.75, 180]
+  W_south: [1.55, 3.0, 90]
+  E_south: [12.45, 3.0, 90]
+  E_north: [12.45, 7.4, 270]
+  S_chair: [8.6, 1.55, 0]
+  S_turn:  [10.9, 1.55, 0]
+  W_back:  [4.0, 1.55, 180]
+  N_back:  [12.0, 8.75, 0]
+  B_in:    [9.2, 6.4, 270]
+  L_in:    [16.1, 7.6, 270]
