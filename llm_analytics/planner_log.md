@@ -10,14 +10,18 @@
 >
 > | then | now |
 > |---|---|
-> | `planner.md` §1–§2, §2.1 | `docs/instrument.md` |
+> | `planner.md` §1–§2, §2.1 | `instrument.md` |
 > | `planner.md` §3 | `pipeline.md` |
-> | `planner.md` §4 | `docs/instrument.md` §3 |
+> | `planner.md` §4 | `instrument.md` §3 |
 > | `planner.md` §5 | `planner.md` §1 |
 > | `planner.md` §6 | `planner.md` §2 |
 > | `planner.md` §7 | `planner.md` §3 |
 > | `planner.md` §8 | `structure.md` |
 > | `planner.md` §9 | this file |
+>
+> **Paths inside entries are as of their date.** From 2026-12-11 (session 4) `planner.md`, `planner_log.md`,
+> `benchmarks.md`, `pipeline.md` and `instrument.md` all live in `llm_analytics/`; an entry that says
+> `benchmarks.md` means `llm_analytics/benchmarks.md`.
 >
 > A note under the old §9 heading already said the same about the 2026-11-25 renumbering;
 > that note is preserved below, unedited.
@@ -34,7 +38,7 @@ pointers (now §8). No entry text was rewritten when the log moved to the end of
   of history, and the same question — "where do I read about X?" — had three answers.
 - **The split:** `planner.md` (327 lines) keeps what *changes* — §0, backlog §1, decisions §2,
   bugs + rulings §3, pointers §4. `planner_log.md` keeps what *happened* — the old §9, moved as
-  one block. `docs/instrument.md` keeps what the *tool does* — old §1, §2 and §4, with §4
+  one block. `instrument.md` keeps what the *tool does* — old §1, §2 and §4, with §4
   renumbered §3.
 - **Dropped, not moved:** old §3, the pipeline summary, because `pipeline.md` owns it. Its five
   `RESULT` statuses were added to `pipeline.md` §4 *first*, so the drop lost nothing.

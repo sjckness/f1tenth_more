@@ -2,7 +2,7 @@
 
 How this project is organised and how I work on it with the coding agent.
 
-Not the LLM pipeline (→ `pipeline.md`), not the rules (→ `AGENTS.md`,
+Not the LLM pipeline (→ `llm_analytics/pipeline.md`), not the rules (→ `AGENTS.md`,
 `.clinerules`), not the code map (→ `memory-bank/01-index.md`). This is the
 filing system, written for a human, and it is deliberately short. If it ever
 disagrees with `AGENTS.md`, `AGENTS.md` wins.
@@ -27,29 +27,35 @@ disagrees with `AGENTS.md`, `AGENTS.md` wins.
 | `src/f1tenth_intelligence/llm/analytics_runs/<date>-<label>/` | one folder per run: capture, prompt, input, report |
 | `.../analytics_runs/answer_key/` | what a correct answer is, one file per corpus sha |
 | `memory-bank/` | short-term state: index, progress, active task, architecture, decisions |
-| `planner.md` | the living plan: backlog, open decisions, bugs + rulings |
-| `planner_log.md` | the log — one entry per session, append-only |
-| `docs/instrument.md` | how to run `llm_analytics` and read its output |
+| `llm_analytics/` | the experiment: plan, log, evidence, instrument manual, pipeline — see its own `README.md` |
+| `llm_analytics/planner.md` | the living plan: backlog, open decisions, bugs + rulings |
+| `llm_analytics/planner_log.md` | the log — one entry per session, append-only |
+| `llm_analytics/instrument.md` | how to run `llm_analytics` and read its output |
 | `scripts/analytics.sh` | the only way to start the server, run a sweep, or grade a capture |
 | `scripts/score_capture.py` | grades a capture against the answer key, offline |
+
+Three homes, deliberately: `src/f1tenth_intelligence/llm/{README,memory}.md` describe the
+**code**, `llm_analytics/` documents the **experiment**, and `memory-bank/` holds the
+**agent's state**. A fact about how the code behaves belongs in the package; a fact about
+what was tried belongs in `llm_analytics/`.
 
 ## When I write what
 
 | Trigger | Files |
 |---|---|
-| a run happened | `benchmarks.md` + the capture folder |
-| something built or changed | `planner_log.md` |
-| a real design decision | `planner.md` §2, `memory-bank/03-decision-log.md` |
+| a run happened | `llm_analytics/benchmarks.md` + the capture folder |
+| something built or changed | `llm_analytics/planner_log.md` |
+| a real design decision | `llm_analytics/planner.md` §2, `memory-bank/03-decision-log.md` |
 | every session | `changelog.md`, `memory-bank/progress.md`, `active-task.md` |
 | a new file or folder | `memory-bank/01-index.md` |
 
 ## Closing a session
 
-`/log-session` updates `planner_log.md`, `benchmarks.md` if a run happened,
+`/log-session` updates `llm_analytics/planner_log.md`, `llm_analytics/benchmarks.md` if a run happened,
 `changelog.md` and the memory bank; then commits the code, then a second
 commit for the bookkeeping that names the code sha.
 
-**Append-only, never rewritten:** `planner_log.md`, `benchmarks.md`,
+**Append-only, never rewritten:** `llm_analytics/planner_log.md`, `llm_analytics/benchmarks.md`,
 `analytics_runs/`, `answer_key/`.
 **Working memory, pruned on purpose:** `progress.md`, `active-task.md`.
 The difference is that the first group cannot be reconstructed, and git

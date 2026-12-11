@@ -10,7 +10,7 @@ development so that a thesis chapter can be assembled from it without reading th
 changelog.
 
 **What this file is not.** The instrument. `planner.md` (workspace root) keeps the backlog,
-the open decisions and the BUG + ruling register; `docs/instrument.md` is the tool's own
+the open decisions and the BUG + ruling register; `instrument.md` is the tool's own
 manual (modes, CLI flags, metric cheat sheet); `planner_log.md` is its append-only session
 log. When they disagree about the *tool*, those and
 `src/f1tenth_intelligence/llm/memory.md` win; when they disagree about a *number*, the

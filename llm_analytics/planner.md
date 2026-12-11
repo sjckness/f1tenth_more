@@ -1,7 +1,7 @@
 # planner.md — the living plan
 
 > **What is here:** the backlog (§1), the open decisions (§2), and the bug + ruling
-> register (§3). **Not here any more:** the instrument manual (`docs/instrument.md`), the
+> register (§3). **Not here any more:** the instrument manual (`instrument.md`), the
 > pipeline (`pipeline.md`), the document map (`structure.md`), and **the log**
 > (`planner_log.md`).
 >
@@ -9,7 +9,7 @@
 > pruning rules: §3 only grows, and `planner_log.md` is never truncated.
 >
 > Until 2026-12-11 this was one 1106-line file. It was split by lifetime — what changes
-> (here), what the tool does (`docs/instrument.md`), what happened (`planner_log.md`) — and
+> (here), what the tool does (`instrument.md`), what happened (`planner_log.md`) — and
 > the sections were renumbered. The old→new map is at the top of `planner_log.md`; no log
 > entry was rewritten.
 
@@ -68,11 +68,11 @@ move a row to `In progress` before touching it.
 | ID | Item | Why | Done when | Status | Evidence |
 |---|---|---|---|---|---|
 | **NEXT-01** | Commit the pending `--exec-file` pass (code + 9 tests + README runbook + `memory.md`); decide whether `memory-bank/`, `changelog.md`, `.clinerules` are tracked | The tool's newest mode and this planner were untracked; nothing can be called `Done` on a dirty tree | **`60c2ce46`** — `git status --short -- src/f1tenth_intelligence/llm/` prints nothing; D-D answered by doing it (all four tracked) | Done | unit-tested |
-| **NEXT-02** | **First live capture** on the machine that holds the GGUF: `--exec-file test/commands.sample.txt --airlock`, keep report + JSONL | Every ✗ in `docs/instrument.md` §3 waited on this. No live generation had ever been recorded | JSONL with 5 JSON-valid answers, tok/s, `overhead_ms`, KV/RSS; prompt name + sha256 copied into `planner_log.md` | **Done** | `verified-live` 2026-11-12 — `llm/analytics_runs/NEXT-02-first-capture/{report.json,events.jsonl}`; prompt `planner_system_prompt.v2.it.txt` sha256 `84ab53aa1ea8`; 5/5 JSON, 0 failures, airlock 2 accepted / 3 rejected — the two schema rejections are **BUG-01** (§3) |
-| **NEXT-03** | Re-baseline `docs/instrument.md` §3 here: `scripts/colcon_build.sh build/test --packages-select llm` | The 71/71 and 6F/306P figures date from 2026-11-04; the tree has moved | that section carries real, dated numbers | Agreed | — |
+| **NEXT-02** | **First live capture** on the machine that holds the GGUF: `--exec-file test/commands.sample.txt --airlock`, keep report + JSONL | Every ✗ in `instrument.md` §3 waited on this. No live generation had ever been recorded | JSONL with 5 JSON-valid answers, tok/s, `overhead_ms`, KV/RSS; prompt name + sha256 copied into `planner_log.md` | **Done** | `verified-live` 2026-11-12 — `llm/analytics_runs/NEXT-02-first-capture/{report.json,events.jsonl}`; prompt `planner_system_prompt.v2.it.txt` sha256 `84ab53aa1ea8`; 5/5 JSON, 0 failures, airlock 2 accepted / 3 rejected — the two schema rejections are **BUG-01** (§3) |
+| **NEXT-03** | Re-baseline `instrument.md` §3 here: `scripts/colcon_build.sh build/test --packages-select llm` | The 71/71 and 6F/306P figures date from 2026-11-04; the tree has moved | that section carries real, dated numbers | Agreed | — |
 | **NEXT-04** | Test isolation: `pytest test/test_llm_analytics.py` must work unsourced (import guard → clean skip, or declare the dependency) | 70/71 from a bare tree makes a real failure indistinguishable from an environment miss | 71/71 from the package dir with no `PYTHONPATH` help | Idea | — |
 | **NEXT-05** | Green the rest of the package: 3 stale payload tests in `test_llm_planner_request.py`, prompt-example count `17 == 14` | `--airlock` verdicts and prompt edits are only trustworthy on a green suite | `colcon_build.sh test --packages-select llm` green | Idea | — |
-| **NEXT-06** | Close the two stated blind spots: pass `--metrics` in `llm.launch.py`; add opt-in `nvidia-smi`/`tegrastats` sampling | KV-from-metrics self-disables today; GPU load is unmeasured by design | KV occupancy reported live; GPU sampler behind a flag, documented in `docs/instrument.md` §1.3 | Idea | — |
+| **NEXT-06** | Close the two stated blind spots: pass `--metrics` in `llm.launch.py`; add opt-in `nvidia-smi`/`tegrastats` sampling | KV-from-metrics self-disables today; GPU load is unmeasured by design | KV occupancy reported live; GPU sampler behind a flag, documented in `instrument.md` §1.3 | Idea | — |
 | **NEXT-07** | Use the tool for what it exists for: prove constrained decoding on this build (`budget_used`, `hit_token_limit`, `stop_type`, `trailing_chars`) | Prompt choices currently rest on an unmeasured assumption | One capture that settles it; conclusion written into `planner_log.md` | Idea | — |
 | **NEXT-08** | `go_to` numbers: sweep a go_to command set → `target_not_found` / `target_lost` rates, gap defaults per class | "go_to unreliable" is documented with zero data behind it | A JSONL plus one sentence with rates and gaps | Idea | — |
 | **NEXT-09** | Docs sync: `llm/README.md` predates `reverse`; param table misses `..._wall_default_distance` / `..._before_turn`; drift register renumber | the pointer tables must stay honest | README matches code and `memory.md` | Idea | — |
@@ -91,7 +91,7 @@ move a row to `In progress` before touching it.
 | D-D | Track `memory-bank/` and `changelog.md` in git? | commit them vs `.gitignore` | commit — they are working state, and losing them costs more than the diff noise | NEXT-01 |
 | D-E | GPU sampling dependency | parse `nvidia-smi` CSV vs use NVML via `pynvml` vs stay KV+RSS only | `nvidia-smi` CSV behind `--gpu`, no new import | NEXT-06 |
 | D-F | Does a run folder keep its own input? | hand-copied by the operator vs written by the tool beside `--events` vs behind a `--keep-input` flag | **decided 2026-11-18:** written by the tool, always, no flag — `.clinerules` already requires the input beside its capture, and the step somebody must remember is the step that goes missing. Byte-identical for `--exec-file`, so the copy is re-runnable as-is | — |
-| D-G | Who owns the run-folder ritual — the operator or a script? | keep `docs/instrument.md` §2 as prose (18-flag command lines) vs a wrapper that owns env + folder + label + preflight vs changing `llm_analytics`' own defaults | **decided 2026-11-19:** a wrapper, `scripts/analytics.sh`, and no change to the tool. Its 19-flag parser and 91 tests stay the contract; the wrapper passes only documented flags, always passes `--out`/`--events` into a folder it made, and turns `--label` into `YYYY-MM-DD-<label>` (`-2`, `-3` on a same-day rerun) so the append-only rule is enforced instead of remembered. It also owns `up/status/down` because `stack_params.yaml`'s `llama_server_path` default is the Jetson's and every session was retyping the two overrides | — |
+| D-G | Who owns the run-folder ritual — the operator or a script? | keep `instrument.md` §2 as prose (18-flag command lines) vs a wrapper that owns env + folder + label + preflight vs changing `llm_analytics`' own defaults | **decided 2026-11-19:** a wrapper, `scripts/analytics.sh`, and no change to the tool. Its 19-flag parser and 91 tests stay the contract; the wrapper passes only documented flags, always passes `--out`/`--events` into a folder it made, and turns `--label` into `YYYY-MM-DD-<label>` (`-2`, `-3` on a same-day rerun) so the append-only rule is enforced instead of remembered. It also owns `up/status/down` because `stack_params.yaml`'s `llama_server_path` default is the Jetson's and every session was retyping the two overrides | — |
 | D-H | Where does the "correct answer" live? | a per-run `NOTES.md` (what 2026-11-18 did) vs a key beside the corpus vs inside `benchmarks.md` | **decided 2026-12-11:** `analytics_runs/answer_key/key_<commands_sha256[:12]>.json`, owned by the **corpus**, never by a run folder — a key attached to one run cannot grade the next model's run of the same commands. `scripts/score_capture.py` finds it by sha and refuses to grade across corpora | question 3 |
 | D-I | What counts as "correct"? | one strict verdict vs two | **decided 2026-12-11:** two — `exact` (same thresh everywhere, same `unsupported`) and `manoeuvre` (same modes/order/dir/target/guard, `thresh` only where the key states one). `manoeuvre` is the headline, because the translator fills wall thresholds from config and a strict-only score would punish a correct answer | question 3 |
 | D-J | Whose fault is a wrong plan? | one number vs a blame axis | **decided 2026-12-11:** `model` vs `system`. Without it BUG-02 — the prompt promises a `front_object` default of 1.0 that no layer implements — is absorbed into the model's accuracy and the defect stops being visible | BUG-02 |
@@ -303,7 +303,7 @@ scored wrong by a key built from the corpus's own heading. The correction entry 
 
 | Need | File |
 |---|---|
-| How to run the tool, its modes, the metric cheat sheet, the capability table | `docs/instrument.md` (§1, §2, §3) |
+| How to run the tool, its modes, the metric cheat sheet, the capability table | `instrument.md` (§1, §2, §3) |
 | The pipeline itself: chain, gates, vocabulary, the three questions | `pipeline.md` |
 | Which meta-file holds what, and when each is written | `structure.md` |
 | **The log** — every session entry, append-only | `planner_log.md` |

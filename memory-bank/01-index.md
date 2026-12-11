@@ -11,13 +11,13 @@ submodules (read-only; not first-party code).
 | Workspace overview, param reference, bringup choice table | `README.md` |
 | Hard-won gotchas (DDS lease, test discovery, rebuild policy, Thor); loaded automatically | `AGENTS.md` |
 | **Filing system** — which meta-file holds what, and when each is written | `structure.md` |
-| **The living plan** — backlog, open decisions, bugs + rulings (the register) | `planner.md` |
-| **The session log** — one entry per session, append-only, never pruned | `planner_log.md` |
-| **The instrument manual** — how to run `llm_analytics`, its metrics, the capability table | `docs/instrument.md` |
-| **The LLM pipeline** — chain, the two gates, the outcome vocabulary, the three questions | `pipeline.md` |
+| **The living plan** — backlog, open decisions, bugs + rulings (the register) | `llm_analytics/planner.md` |
+| **The session log** — one entry per session, append-only, never pruned | `llm_analytics/planner_log.md` |
+| **The instrument manual** — how to run `llm_analytics`, its metrics, the capability table | `llm_analytics/instrument.md` |
+| **The LLM pipeline** — chain, the two gates, the outcome vocabulary, the three questions | `llm_analytics/pipeline.md` |
 | Agent working protocol (memory-bank order, macros, analytics run rules) | `.clinerules` (loaded via `opencode.json`) |
 | Assistant memory (this bank) | `memory-bank/` |
-| **Thesis benchmark log** — every experimental run, model, setting and result (append-only) | `benchmarks.md` |
+| **Thesis benchmark log** — every experimental run, model, setting and result (append-only) | `llm_analytics/benchmarks.md` |
 | Correct-answer keys, one file per corpus sha (append-only) | `src/f1tenth_intelligence/llm/analytics_runs/answer_key/` |
 | Narrative docs: setup, procedures, analyses, history | `docs/{setup,procedures,analysis,history,topic_optimization}/` |
 | Model-validation / CSV diagnostics doc | `docs/DIAGNOSTICS.md`, `docs/wall_turn_investigation.md` |

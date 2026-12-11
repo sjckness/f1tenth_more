@@ -248,9 +248,9 @@ test:
 The full protocol is `.clinerules`, loaded via `opencode.json`'s `instructions`
 array. This is the checklist every implementation session ends with:
 
-- `planner_log.md` — append a dated entry: what changed, why, the evidence, the
+- `llm_analytics/planner_log.md` — append a dated entry: what changed, why, the evidence, the
   commit sha. **Append only, never rewrite.**
-- `benchmarks.md` — only if a run or measurement happened.
+- `llm_analytics/benchmarks.md` — only if a run or measurement happened.
 - `changelog.md` — one dated line.
 - `memory-bank/progress.md` — one bullet, newest first.
 - `memory-bank/active-task.md` — next steps, or `Status: Idle. Awaiting new START command.`
@@ -258,5 +258,5 @@ array. This is the checklist every implementation session ends with:
 - `src/f1tenth_intelligence/llm/memory.md` — if topology, params or hardcoded values changed.
 
 Commit code first, then a bookkeeping commit that names the code sha (the
-`71571f4e` pattern). `planner_log.md` and `benchmarks.md` are exempt from the
+`71571f4e` pattern). `llm_analytics/planner_log.md` and `llm_analytics/benchmarks.md` are exempt from the
 `progress.md` pruning rule.
