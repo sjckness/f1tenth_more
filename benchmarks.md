@@ -9,16 +9,18 @@
 development so that a thesis chapter can be assembled from it without reading the instrument's
 changelog.
 
-**What this file is not.** The instrument. `planner.md` (workspace root) tracks `llm_analytics`
-itself — code, CLI flags, backlog, BUG register, decisions and the tool's own session log. When the
-two disagree about the *tool*, `planner.md` and `src/f1tenth_intelligence/llm/memory.md` win; when
-they disagree about a *number*, the capture under `analytics_runs/` wins over both.
+**What this file is not.** The instrument. `planner.md` (workspace root) keeps the backlog,
+the open decisions and the BUG + ruling register; `docs/instrument.md` is the tool's own
+manual (modes, CLI flags, metric cheat sheet); `planner_log.md` is its append-only session
+log. When they disagree about the *tool*, those and
+`src/f1tenth_intelligence/llm/memory.md` win; when they disagree about a *number*, the
+capture under `analytics_runs/` wins over all of them.
 
 **Where the raw evidence lives.** `src/f1tenth_intelligence/llm/analytics_runs/<YYYY-MM-DD-label>/`
 (`report.json`, `report.md`, `events.jsonl`, `commands.txt`, `system_prompt.txt`,
 `llama-server.log`), and `.../analytics_runs/sequential/<YYYY-MM-DD-label>/` for two-model
 comparisons (a shared `commands.txt` + `comparison.md`, one sub-folder per model arm). **That tree
-is committed** (decision D-B, reversed 2026-11-28: `planner.md` §6): this file keeps the
+is committed** (decision D-B, reversed 2026-11-28: `planner.md` §2): this file keeps the
 conclusions, the tree keeps the bytes, and `git log` keeps the day each capture appeared. A number
 this file states can therefore be checked against the folder that produced it, offline, with
 `--replay`. `system_prompt.txt` is the prompt that framed the run — byte-identical to the file
@@ -134,7 +136,7 @@ is a new phase, not a new run of the old one: each phase records its own `system
 | Phase | Name | What changes | Status | Evidence |
 |---|---|---|---|---|
 | **1** | **Unconstrained baseline** | Nothing beyond today's system: `planner_system_prompt.v2.it.txt` (sha `84ab53aa1ea8`), envelope-only `json_schema` (`plan: array of object`), no guard defaulter, `--exec-file` = one generation per command (**no retries**) | Instrument as built; `--airlock` on, `go_to` enabled | **every capture in §3** (2026-11-12 → 2026-11-28) |
-| **2** | **Prompt & retry fixes A′/B** | **A′** — reject explicitly in Python *before* `jsonschema.validate` (`plan[0]: straight phase is missing guard (wall\|front_object\|distance)`), so the node's retry finally receives actionable text while validation stays strict. **B** — one explicit prompt rule plus a negative example; changes the prompt sha, so it needs a **fresh live** capture (`--replay` cannot validate it: it replays generations the old prompt produced) | **Proposed, deliberately not implemented** (`planner.md` §7 BUG-01 / BUG-02) so the baseline rejection rate stays measurable | none yet |
+| **2** | **Prompt & retry fixes A′/B** | **A′** — reject explicitly in Python *before* `jsonschema.validate` (`plan[0]: straight phase is missing guard (wall\|front_object\|distance)`), so the node's retry finally receives actionable text while validation stays strict. **B** — one explicit prompt rule plus a negative example; changes the prompt sha, so it needs a **fresh live** capture (`--replay` cannot validate it: it replays generations the old prompt produced) | **Proposed, deliberately not implemented** (`planner.md` §3 BUG-01 / BUG-02) so the baseline rejection rate stays measurable | none yet |
 | **3** | **GBNF grammar** | Replace the envelope-only `json_schema` with decode-time grammar — either a hand-written GBNF, or a llama.cpp build whose JSON→grammar path supports `oneOf` / `required` / `additionalProperties:false` — so a guardless `straight` or a `front_object` without `thresh` cannot be emitted at all | Not started. JSON validity is already 100 %, so the metric is **first-attempt schema errors → 0**, not JSON | none yet |
 | **4** | **Jetson hardware validation** | Same command files, same prompts, on Orin/Thor with GPU offload (`-ngl`); `tegrastats` for memory and thermals | Placeholder, §1.2 | none yet |
 

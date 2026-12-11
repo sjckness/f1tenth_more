@@ -70,6 +70,11 @@ The same event has three spellings: the node's `status`, the airlock's string,
 and the `benchmarks.md` columns (`Acc / Refused / SchemaErr`). They are one
 thing, named at three layers.
 
+The node's `RESULT {json}` is one stdout line per command, with
+`status ∈ ok | llm_error | translator_error | refused | node_error`. `refused` is
+`EmptyPlanError` — the *correct* answer to an ambiguous or impossible command, and
+never retried; `translator_error` is ours, never the operator's.
+
 ## 5. The three questions
 
 1. **Is it JSON?** — `raw_decode`. Today: 100%.

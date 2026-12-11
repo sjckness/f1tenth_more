@@ -11,6 +11,9 @@ submodules (read-only; not first-party code).
 | Workspace overview, param reference, bringup choice table | `README.md` |
 | Hard-won gotchas (DDS lease, test discovery, rebuild policy, Thor); loaded automatically | `AGENTS.md` |
 | **Filing system** — which meta-file holds what, and when each is written | `structure.md` |
+| **The living plan** — backlog, open decisions, bugs + rulings (the register) | `planner.md` |
+| **The session log** — one entry per session, append-only, never pruned | `planner_log.md` |
+| **The instrument manual** — how to run `llm_analytics`, its metrics, the capability table | `docs/instrument.md` |
 | **The LLM pipeline** — chain, the two gates, the outcome vocabulary, the three questions | `pipeline.md` |
 | Agent working protocol (memory-bank order, macros, analytics run rules) | `.clinerules` (loaded via `opencode.json`) |
 | Assistant memory (this bank) | `memory-bank/` |
