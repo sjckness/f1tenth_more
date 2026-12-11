@@ -63,7 +63,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": false,
       "correct_manoeuvre": true,
       "index": 2,
@@ -113,7 +113,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 4,
@@ -139,7 +139,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 5,
@@ -173,7 +173,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 6,
@@ -243,7 +243,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 8,
@@ -337,7 +337,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 11,
@@ -369,7 +369,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 12,
@@ -653,7 +653,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 18,
@@ -703,7 +703,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 19,
@@ -812,7 +812,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 21,
@@ -838,7 +838,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 22,
@@ -894,7 +894,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 24,
@@ -994,7 +994,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 27,
@@ -1058,7 +1058,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 29,
@@ -1084,7 +1084,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 30,
@@ -1118,7 +1118,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 31,
@@ -1144,7 +1144,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 32,
@@ -1285,7 +1285,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 36,
@@ -1311,7 +1311,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 37,
@@ -1337,7 +1337,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 38,
@@ -1369,7 +1369,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 39,
@@ -1395,7 +1395,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 40,
@@ -1427,7 +1427,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 41,
@@ -1453,7 +1453,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 42,
@@ -1479,7 +1479,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 43,
@@ -1512,7 +1512,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 45,
@@ -1594,7 +1594,7 @@
     {
       "verdict": "correct",
       "failure": null,
-      "blame": "model",
+      "blame": null,
       "correct_exact": true,
       "correct_manoeuvre": true,
       "index": 49,

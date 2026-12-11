@@ -187,7 +187,8 @@ def grade(intent, reason, entry):
             # an empty plan that names nothing is not a refusal, it is a give-up
             out['failure'] = 'empty_refusal'
         else:
-            out.update(verdict='correct', correct_exact=True, correct_manoeuvre=True)
+            out.update(verdict='correct', correct_exact=True, correct_manoeuvre=True,
+                       blame=None)
         return out
 
     expected = entry.get('plan') or []
@@ -203,6 +204,7 @@ def grade(intent, reason, entry):
     )
     if out['correct_manoeuvre']:
         out['verdict'] = 'correct'
+        out['blame'] = None
     else:
         out['failure'] = 'wrong_plan'
         if _r2_blame(actual_plan, entry):
@@ -272,6 +274,26 @@ def totals(rows, unjudged):
     }
 
 
+def _render_phase_list(phases):
+    if phases is None:
+        return '—'
+    return '`' + json.dumps(phases, ensure_ascii=False) + '`'
+
+
+def _render_expected(row):
+    expected = row.get('expected')
+    if expected == 'refuse':
+        kind = row.get('expected_refusal_kind')
+        return 'refuse' + (f' ({kind})' if kind else '')
+    return _render_phase_list(expected)
+
+
+def _render_actual(row):
+    if 'actual_plan' not in row:
+        return '—'
+    return _render_phase_list(row.get('actual_plan'))
+
+
 def write_markdown(path, rows, t, meta):
     lines = ['# eval — correctness against the answer key', '']
     lines += [f'- capture: `{meta["capture"]}`',
@@ -285,17 +307,18 @@ def write_markdown(path, rows, t, meta):
               f'| failures | {t["by_failure"] or "—"} |',
               f'| of which interpretive (R6) | {t["interpretive_failures"]} |',
               f'| blame | {t["by_blame"] or "—"} |', '']
-    lines += ['| # | Command | Verdict | Failure | Blame | Actual |', '|--:|---|---|---|---|---|']
+    lines += ['| # | Command | Verdict | Failure | Blame | Expected | Actual |',
+              '|--:|---|---|---|---|---|---|']
     for r in rows:
         verdict = r.get('verdict')
         if verdict in ('correct', 'wrong'):
             mark = 'correct' if r.get('correct_manoeuvre') else '**wrong**'
         else:
             mark = verdict
-        actual = json.dumps(r.get('actual_plan'), ensure_ascii=False) if 'actual_plan' in r else '—'
-        lines.append('| {} | {} | {} | {} | {} | `{}` |'.format(
+        lines.append('| {} | {} | {} | {} | {} | {} | {} |'.format(
             r.get('index', '—'), r['command'].replace('|', '\\|'), mark,
-            r.get('failure') or '—', r.get('blame') or '—', actual))
+            r.get('failure') or '—', r.get('blame') or '—',
+            _render_expected(r), _render_actual(r)))
     pathlib.Path(path).write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
