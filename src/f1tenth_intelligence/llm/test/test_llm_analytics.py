@@ -943,7 +943,6 @@ class TestSystemPromptSnapshot:
         assert (tmp_path / 'system_prompt.txt').read_text(
             encoding='utf-8') == 'secondo'
 
-
     def test_the_proxy_keeps_the_prefix_of_the_first_real_request(self, tmp_path):
         events = tmp_path / 'events.jsonl'
         session = analytics.Session('http://127.0.0.1:8083', 'listen',

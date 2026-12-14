@@ -533,8 +533,13 @@ def test_the_prompt_ships_all_its_worked_examples():
     beside the clamped person example -- without it the model answered the
     bare command with go_to "front_object"). The go_to prompt also switched
     its examples to the comando:/risposta: framing the real request uses.
+
+    Seventeen since 4b9b0d45 (2026-10-21, reverse): three reverse examples
+    joined the prompt and this count was not moved with them. The prompt is
+    data, so nothing else in the suite notices a new example; this pin is the
+    only thing that does, and it did.
     """
-    assert len(intent_prompt_examples()) == 14
+    assert len(intent_prompt_examples()) == 17
     assert len(intent_prompt_examples(INTENT_PROMPT_NO_GO_TO_FILENAME)) == 8
 
 

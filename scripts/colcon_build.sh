@@ -98,5 +98,22 @@ if [ "${args[0]}" = "build" ]; then
   esac
 fi
 
+# 7. `test` needs the workspace overlay; `build` must not have it.
+#    colcon test puts only the package under test on PYTHONPATH, but packages
+#    import their siblings (llm imports f1tenth_behavior, and its translator
+#    refuses to emit an unvalidated mission without it). Without the overlay,
+#    `test --packages-select llm` fails ~90 tests with ModuleNotFoundError in
+#    a perfectly good tree -- measured 2026-12-14: 106 failed, 228 passed
+#    unsourced vs 6 failed, 335 passed sourced. Build stays overlay-free on
+#    purpose: a build resolving against a stale install is the bug this script
+#    exists to avoid.
+if [ "${args[0]}" = "test" ] && [ -f "$ws/install/setup.bash" ]; then
+  echo "==> test uses the workspace overlay ($ws/install/setup.bash)"
+  set +u  # ROS setup files read unset variables (AGENTS.md)
+  # shellcheck disable=SC1091
+  source "$ws/install/setup.bash"
+  set -u
+fi
+
 echo "==> colcon ${args[*]}"
 exec "$venv/bin/colcon" "${args[@]}"

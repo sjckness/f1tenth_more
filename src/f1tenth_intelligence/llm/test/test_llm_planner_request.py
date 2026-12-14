@@ -98,8 +98,16 @@ class TestRequestShape:
 
         payload = kwargs['json']
         # Raw /completion payload only -- no "messages" array, no chat
-        # roles, nothing OpenAI-chat-specific.
-        assert set(payload.keys()) == {'prompt', 'n_predict', 'temperature'}
+        # roles, nothing OpenAI-chat-specific. The one allowed difference:
+        # the v2 path pins the reply to the intent shape (INTENT_JSON_SCHEMA)
+        # so it stops at the closing brace instead of saturating n_predict.
+        # The legacy path deliberately does not: that schema forces exactly
+        # the "plan"+"unsupported" object get_plan_from_llm() rejects by name,
+        # so constraining it would leave the legacy path unable to plan at all.
+        expected_keys = {'prompt', 'n_predict', 'temperature'}
+        if path == 'v2':
+            expected_keys.add('json_schema')
+        assert set(payload.keys()) == expected_keys
         assert isinstance(payload['prompt'], str)
         assert 'messages' not in payload
         assert payload['temperature'] == pytest.approx(0.0)
@@ -206,11 +214,14 @@ class TestWaitForLlamaServer:
 
         assert mock_post.call_count == 1
         # the warm-up request itself is a real /completion call, not a bare
-        # ping -- same payload shape get_plan_from_llm() uses (prompt/
-        # n_predict/temperature), just a trivial prompt and small n_predict.
+        # ping -- the same unconstrained prompt/n_predict/temperature trio
+        # get_plan_from_llm() sends, plus the stop sequences that end the
+        # reply at the first closing brace, just a trivial prompt and small
+        # n_predict.
         args, kwargs = mock_post.call_args
         assert args[0] == 'http://x/completion'
-        assert set(kwargs['json'].keys()) == {'prompt', 'n_predict', 'temperature'}
+        assert set(kwargs['json'].keys()) == {
+            'prompt', 'n_predict', 'temperature', 'stop'}
         assert kwargs['json']['n_predict'] <= 8
         assert isinstance(elapsed, float)
         assert elapsed >= 0.0

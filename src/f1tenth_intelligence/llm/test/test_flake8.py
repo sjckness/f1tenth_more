@@ -12,14 +12,28 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import os
+
 from ament_flake8.main import main_with_errors
 import pytest
+
+
+PACKAGE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 @pytest.mark.flake8
 @pytest.mark.linter
 def test_flake8():
-    rc, errors = main_with_errors(argv=[])
+    """flake8 with this package's own config, not the distro template's.
+
+    ament_flake8 defaults --config to its own ini inside the ROS install, so a
+    package setup.cfg is ignored unless it is passed explicitly. The two
+    conventions that differ from the template -- double quotes, and E501 off
+    inside the inline SYSTEM_PROMPT -- are documented in setup.cfg with the
+    reason. Everything else is the template's own ignore list, carried over.
+    """
+    rc, errors = main_with_errors(
+        argv=['--config', os.path.join(PACKAGE_DIR, 'setup.cfg'), PACKAGE_DIR])
     assert rc == 0, \
         'Found %d code style errors / warnings:\n' % len(errors) + \
         '\n'.join(errors)

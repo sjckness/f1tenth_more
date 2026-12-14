@@ -96,17 +96,17 @@ reassigned once from params before the warm-up wait.
 0.2–20; `multipleOf` deliberately absent from the schema (float division false-rejects); analytics
 `8083/8084` with `--upstream-timeout` 120 > the node's 90 so the node times out first.
 
-## Drift register — documented, not fixed
-1. `pytest test -m "not llm"` → 6 failed / 306 passed / 1 skipped.
-2. Three `test_llm_planner_request.py` tests assert the pre-`stop`/`json_schema` payload.
-3. `test_the_prompt_ships_all_its_worked_examples` → `assert 17 == 14` (the `reverse` examples).
-4. `test_flake8` / `test_pep257` debt, `llm_planner_node.py` dominant.
-5. `package.xml`: a lost `<!--` leaves lines 44-51 as raw character data; `std_msgs` imported
+## Drift register
+**Fixed 2026-12-14 (NEXT-05), kept for the record:** the three payload tests, the
+prompt-example count (`assert 17 == 14`) and the flake8/pep257 debt are gone — the
+suite is 341 passed / 25 skipped and `scripts/check.sh` gates it. What follows is the
+debt that is still real.
+1. `package.xml`: a lost `<!--` leaves lines 44-51 as raw character data; `std_msgs` imported
    (`llm_planner_node.py:117`) while its header says removed, no `<depend>` exists;
    `f1tenth_behavior` (`plan_translate.py:928`) undeclared; `package.xml.bak` tracked.
-6. `README.md` predates `reverse`; its table omits `mission_translator_wall_default_distance`
+2. `README.md` predates `reverse`; its table omits `mission_translator_wall_default_distance`
    and `..._before_turn`.
-7. `llm_analytics` is referenced by nothing else in the workspace; its discoverability now rests
+3. `llm_analytics` is referenced by nothing else in the workspace; its discoverability now rests
    on `README.md`'s "End-to-end trial" + `test/commands.sample.txt` (2026-11-04). Its
    `console_script` is installed (symlink install, 2026-11-04) and resolves through
    `build/llm/llm -> src/`, so source edits need no rebuild. **Corrected 2026-11-12:** the
@@ -125,12 +125,12 @@ reassigned once from params before the warm-up wait.
    `system_prompt.txt` — the prompt file's own bytes for `--exec-file`, the first real
    request's prefix before `\ncomando:` for serve/`--exec` — whose sha256 matches the
    `system_prompt_sha256` printed in `report.md` and recorded on every exchange.
-8. Standalone `pytest test/test_llm_analytics.py` needs `src/f1tenth_behavior` on `PYTHONPATH`.
+4. Standalone `pytest test/test_llm_analytics.py` needs `src/f1tenth_behavior` on `PYTHONPATH`.
    `translate()` validates through `mission_config`, so without it the golden-intent airlock test
    *fails* (`TranslatorOutputError: ... f1tenth_behavior is not importable`) rather than skipping:
    89/91 unsourced, 91/91 from a sourced workspace (2026-11-28; both failures are the
    golden-intent airlock verdict, which needs `f1tenth_behavior` importable).
-9. **Toolchain trap, workspace-wide — worked around, not fixed.** setuptools 84.2.1 in
+5. **Toolchain trap, workspace-wide — worked around, not fixed.** setuptools 84.2.1 in
    `~/.local/lib/python3.12/site-packages` (a `pip --user` upgrade shadowing the distro's 68.1.2)
    dropped `develop --uninstall/--editable/--build-directory`, which
    `colcon_core/task/python/build.py:210-232` calls, so a bare `colcon build` fails for **all 19

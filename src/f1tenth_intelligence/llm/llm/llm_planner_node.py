@@ -100,7 +100,6 @@ valle (invariato dalla versione originaria):
 import argparse
 import hashlib
 import json
-import logging
 import os
 import sys
 import threading
@@ -302,16 +301,42 @@ def _wait_for_llama_server(url: str, max_wait_s: float = 90.0) -> float:
         delay = min(delay * 2, 5.0)
 
 
-def _completion(system_prompt: str, command_text: str):
+INTENT_JSON_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "plan": {
+            "type": "array",
+            "items": {
+                "type": "object"
+            }
+        },
+        "unsupported": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
+    },
+    "required": ["plan", "unsupported"]
+}
+
+
+def _completion(system_prompt: str, command_text: str, json_schema=None):
     """POST verso /completion e ritorna il PRIMO valore JSON valido nella risposta.
 
     Estratta da get_plan_from_llm() perche' il percorso v2 manda un prompt
     diverso e si aspetta un oggetto invece di una lista, ma il CONTRATTO DELLA
     RICHIESTA e' lo stesso e deve restarlo: prompt grezzo (nessun ruolo
     system/user, nessun templating ChatML anche se il modello ne porta uno),
-    nessun vincolo grammar/json_schema, temperature 0.0, n_predict come tetto.
-    Duplicarlo per il secondo percorso avrebbe significato due spelling della
-    stessa richiesta che divergono al primo tuning.
+    temperature 0.0, n_predict come tetto. Duplicarlo per il secondo percorso
+    avrebbe significato due spelling della stessa richiesta che divergono al
+    primo tuning.
+
+    `json_schema` e' l'unica differenza ammessa, e la sceglie il chiamante:
+    solo il percorso v2 la passa (INTENT_JSON_SCHEMA). Non e' un default
+    perche' lo schema impone "plan"+"unsupported", cioe' la forma v2, e
+    get_plan_from_llm() rifiuta per nome proprio quella forma: applicarla a
+    tutti renderebbe il percorso legacy incapace di produrre un piano.
 
     raw_decode() invece di json.loads(): parsa SOLO il primo valore JSON valido
     e ignora quello che il modello genera dopo -- bug riprodotto, il modello
@@ -337,32 +362,18 @@ def _completion(system_prompt: str, command_text: str):
     
     t0 = time.time()
     try:
+        payload = {
+            'prompt': prompt,
+            'n_predict': 512,
+            'temperature': 0.0,
+        }
+        if json_schema is not None:
+            # Forces llama-server to structurally constrain tokens and cut off
+            # instantly at the closing brace '}'.
+            payload['json_schema'] = json_schema
         response = requests.post(
             LLAMA_URL,
-            json={
-                'prompt': prompt, 
-                'n_predict': 512, 
-                'temperature': 0.0,
-                # Forces llama-server to structurally constrain tokens and cut off instantly at the closing brace '}'
-                'json_schema': {
-                    "type": "object",
-                    "properties": {
-                        "plan": {
-                            "type": "array",
-                            "items": {
-                                "type": "object"
-                            }
-                        },
-                        "unsupported": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "required": ["plan", "unsupported"]
-                }
-            },
+            json=payload,
             timeout=LLAMA_TIMEOUT,
         )
     except requests.exceptions.ConnectionError as e:
@@ -399,6 +410,7 @@ def _completion(system_prompt: str, command_text: str):
             f'JSON valido: {trailing!r}')
             
     return parsed
+
 
 def get_plan_from_llm(command_text: str) -> list:
     """Traduce un comando -> lista di fasi, via llama-server's /completion.
@@ -476,12 +488,17 @@ def get_intent_from_llm(command_text: str, system_prompt: str, feedback=None) ->
 
     `feedback` e' il testo d'errore del validatore del tentativo precedente,
     appeso al comando per il retry (vedi LLMPlannerNode._plan_v2).
+
+    E' l'unico chiamante che passa `json_schema` a _completion(): l'intent e'
+    un oggetto, e il vincolo lo costringe a fermarsi alla "}" invece di
+    saturare n_predict. Il percorso legacy resta senza vincolo, come dichiara
+    il suo stesso contratto.
     """
     text = command_text
     if feedback:
         text = (f'{command_text}\n(il tentativo precedente e\' stato rifiutato: '
                 f'{feedback}. Correggi e rispondi di nuovo solo con il JSON.)')
-    parsed = _completion(system_prompt, text)
+    parsed = _completion(system_prompt, text, json_schema=INTENT_JSON_SCHEMA)
     if not isinstance(parsed, dict):
         raise ValueError(f'intent atteso come oggetto JSON, ricevuto {type(parsed).__name__}')
     return parsed
@@ -1383,6 +1400,11 @@ class LLMPlannerNode(Node):
             })
 
     def process_command(self, command_text: str) -> bool:
+        """Traduce il comando, scrive la missione e la carica/avvia.
+
+        Ritorna False quando il piano viene rifiutato (il motivo e' gia'
+        stato registrato), True quando load/start sono stati chiamati.
+        """
         planned = (self._plan_v2(command_text) if self._planner_path == 'v2'
                    else self._plan_legacy(command_text))
         if planned is None:
@@ -1488,11 +1510,13 @@ class LLMPlannerNode(Node):
         return True
 
     def destroy_node(self):
+        """Ferma il thread di lavoro e chiude il nodo (override di rclpy)."""
         self._stop = True
         super().destroy_node()
 
 
 def build_parser():
+    """Argparse del nodo per l'uso da riga di comando (vedi main())."""
     p = argparse.ArgumentParser(
         prog='llm_planner_node',
         description='Traduce un comando in linguaggio naturale in una missione '
@@ -1517,6 +1541,7 @@ def build_parser():
 
 
 def main(args=None):
+    """Entry point del nodo: rclpy, costruzione, spin, shutdown pulito."""
     ros_free = remove_ros_args(sys.argv)[1:]
     opts = build_parser().parse_args(ros_free)
     opts.interactive = len(opts.command) == 0

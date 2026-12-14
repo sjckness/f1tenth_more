@@ -856,7 +856,7 @@ def _intent_move(i, phase, cfg, prev_turn_sign, prov, *, go_to_enabled=True,
         prov[f'{at}.stop_condition.type'] = (CONST, 'orientation_delta')
         prov[f'{at}.stop_condition.value'] = (CONFIG, 'turn_magnitude_deg')
     elif mode == 'reverse':
-    # Command a reverse drive mode and invert the straight speed
+        # Command a reverse drive mode and invert the straight speed
         move['drive'] = {
             'mode': 'reverse',
             'speed': abs(cfg.speed_straight) 
