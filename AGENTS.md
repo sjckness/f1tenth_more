@@ -220,8 +220,9 @@ There is no `bridge` network, so:
 
 Always `docker build --network=host` and `docker run --network host`; in
 compose, `network_mode: host` **and** `build: {network: host}`.
-`docker/orin/spike/spike.sh` does this; `scripts/docker_orin.sh` (Phase 5d D2)
-must too. The stack wants host networking anyway (lidar on Ethernet, Discovery
+`docker/orin/spike/spike.sh` does this; the Phase 5d D2 helper (a
+`docker_orin.sh` wrapper that is still unwritten) must too. The stack wants host
+networking anyway (lidar on Ethernet, Discovery
 Server on 127.0.0.1:11811, linus over Tailscale).
 
 ## Thor

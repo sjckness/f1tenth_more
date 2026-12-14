@@ -113,6 +113,22 @@ dominate the per-command averages.
 
 ---
 
+### 1.4 Flags the wrapper never passes
+
+`scripts/analytics.sh` covers the five modes; these seven are used by hand when tuning or
+relocating the instrument itself, and none of them changes what is measured (they change
+what is printed, where it listens, or how the proxy talks to the server):
+
+| Flag | What it does |
+|---|---|
+| `--listen ADDR` | where the proxy records: `host:port` (default `127.0.0.1:8084`); change it only when that port is taken |
+| `--no-memory` | do not poll `/slots`, `/metrics` or `/proc` — the summary loses KV/RSS |
+| `--poll-interval S` | seconds between memory samples (default 0.5) |
+| `--upstream-timeout S` | timeout of the proxy→`llama-server` hop, seconds (default 120) |
+| `--raw-chars N` | truncate the raw model output printed on the console |
+| `--no-raw` | do not print the raw model output at all |
+| `--verbose` | log every proxied request on stderr |
+
 ## 2. Workflow guide
 
 `scripts/analytics.sh` **is** the workflow. It sources `scripts/env/jazzy.sh`, owns the
