@@ -1,4 +1,39 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": [".clinerules"]
+  "instructions": [".clinerules"],
+  "agents": {
+    "build": {
+      "permissions": [
+        { "action": "shell", "resource": "git *", "effect": "deny" },
+        { "action": "shell", "resource": "git status*", "effect": "allow" },
+        { "action": "shell", "resource": "git diff*", "effect": "allow" },
+        { "action": "shell", "resource": "git log*", "effect": "allow" },
+        { "action": "shell", "resource": "git show*", "effect": "allow" },
+        { "action": "shell", "resource": "git grep*", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files*", "effect": "allow" },
+        { "action": "shell", "resource": "git rev-parse*", "effect": "allow" },
+        { "action": "shell", "resource": "git blame*", "effect": "allow" },
+        { "action": "shell", "resource": "gh *", "effect": "deny" },
+        { "action": "shell", "resource": "rm *", "effect": "deny" },
+        { "action": "shell", "resource": "pkill*", "effect": "deny" },
+        { "action": "shell", "resource": "kill*", "effect": "deny" },
+        { "action": "shell", "resource": "sudo*", "effect": "deny" },
+        { "action": "shell", "resource": "docker*", "effect": "deny" },
+        { "action": "shell", "resource": "apt*", "effect": "deny" },
+        { "action": "shell", "resource": "pip install*", "effect": "deny" },
+        { "action": "shell", "resource": "pip3 install*", "effect": "deny" },
+        { "action": "shell", "resource": "ros2 launch*", "effect": "deny" },
+        { "action": "shell", "resource": "ros2 run*", "effect": "deny" },
+        { "action": "shell", "resource": "scripts/phase5_bringup.sh*", "effect": "deny" },
+        { "action": "shell", "resource": "scripts/analytics.sh up*", "effect": "deny" },
+        { "action": "shell", "resource": "scripts/analytics.sh down*", "effect": "deny" },
+        { "action": "shell", "resource": "scripts/analytics.sh one*", "effect": "deny" },
+        { "action": "shell", "resource": "scripts/analytics.sh sweep*", "effect": "deny" },
+        { "action": "shell", "resource": "scripts/analytics.sh compare*", "effect": "deny" },
+        { "action": "shell", "resource": "scripts/analytics.sh node*", "effect": "deny" },
+        { "action": "shell", "resource": "scripts/analytics.sh live*", "effect": "deny" },
+        { "action": "shell", "resource": "scripts/analytics.sh idle*", "effect": "deny" }
+      ]
+    }
+  }
 }

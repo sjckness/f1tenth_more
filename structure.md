@@ -27,6 +27,7 @@ disagrees with `AGENTS.md`, `AGENTS.md` wins.
 | `src/f1tenth_intelligence/llm/analytics_runs/<date>-<label>/` | one folder per run: capture, prompt, input, report |
 | `.../analytics_runs/answer_key/` | what a correct answer is, one file per corpus sha |
 | `memory-bank/` | short-term state: index, progress, active task, architecture, decisions |
+| `memory-bank/queue/` | one brief + one report per task, ID = the planner row; convention in its `README.md` |
 | `llm_analytics/` | the experiment: plan, log, evidence, instrument manual, pipeline — see its own `README.md` |
 | `llm_analytics/planner.md` | the living plan: backlog, open decisions, bugs + rulings |
 | `llm_analytics/planner_log.md` | the log — one entry per session, append-only |

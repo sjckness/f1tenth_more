@@ -4,13 +4,13 @@ To maximize DeepSeek prefix caching and minimize token waste, you MUST follow th
 2. Read memory-bank/active-task.md to understand the current objective.
 3. NEVER run wildcard searches or read entire directories. Use the index to find the specific folder you need.
 4. Before reading massive implementation files, use CLI tools (like grep) to extract only interfaces, types, or function signatures.
-5. At the end of your work, you must autonomously update memory-bank/progress.md and memory-bank/active-task.md before closing the task.
+5. At the end of your work, you must autonomously update memory-bank/progress.md and memory-bank/active-task.md before closing the task — EXCEPT for a queued task (see QUEUE, BRIEFS, REPORTS): an implementer ends at its report, and the bookkeeping is a separate pass after the human has committed the code.
 
 # MACRO TRIGGERS
 If the user starts a prompt with exactly "START:", you must autonomously:
 1. Treat the rest of the prompt as the objective.
 2. Read memory-bank/01-index.md and 02-architecture.md.
-3. Overwrite memory-bank/active-task.md with the new objective and a step-by-step plan.
+3. Write the objective into memory-bank/active-task.md as a pointer (objective + the queue file), and put the step-by-step plan in `memory-bank/queue/<ID>.md` (see QUEUE, BRIEFS, REPORTS). The brief is the plan; active-task is the index.
 4. Output: "Memory Bank loaded. Active task updated. Ready to execute."
 
 If the user says exactly "HALT":
@@ -66,4 +66,40 @@ logs the instrument itself, never the run numbers.
 6. Re-analysis reads the saved JSONL, never a live server: `ros2 run llm llm_analytics --replay <run>/events.jsonl --out <run>/replayed.json`.
 7. Keep the input beside its capture (`commands.txt`) — `llm_analytics` now writes it automatically beside `--events`, byte-identical for `--exec-file` (D-F), so a hand copy is no longer part of the ritual. A run you cannot reproduce is a rumour.
 8. **Grading is automatic.** `one`/`sweep`/`compare` (and `node`/`live`/`idle`) run `scripts/score_capture.py` against `analytics_runs/answer_key/` when a key exists for the run's `commands_sha256`, writing `eval.json` / `eval.md` beside the capture. `--no-grade` suppresses it. The automatic hook **never changes the run's exit status** — a missing key or a scorer failure is reported, not fatal. `scripts/analytics.sh grade <run>` is the mode that propagates status (0 all correct, 1 some wrong, 3 no key).
+
+# QUEUE, BRIEFS, REPORTS (the task loop)
+
+Convention and templates: `memory-bank/queue/README.md`.
+
+1. Every task has an ID: the planner row (`NEXT-nn`, `BUG-nn`, `D-x`). No row ->
+   add one first; a true one-off gets `YYYY-MM-DD-<slug>`.
+2. One task = two files: `memory-bank/queue/<ID>.md` (the brief, written BEFORE
+   any code is touched: the row, acceptance = the row's "Done when", may touch,
+   must not touch, out of scope) and `<ID>.report.md` (the handover, written
+   when the work stops, ALWAYS, also on failure). If the acceptance is
+   ambiguous, STOP and ask instead of guessing.
+3. A claim in the report is a quoted command with its result, never an
+   adjective: "tests pass" is not a claim; "`<command>` -> 341 passed, 25
+   skipped" is.
+4. The report is raw and supersedable; `planner_log.md` and `benchmarks.md` are
+   distilled and append-only. The report is the INPUT to the log entry, never a
+   replacement for it.
+5. The implementer stops at the report. Bookkeeping (planner row, log,
+   changelog, progress, `01-index.md`, package README/memory, `benchmarks.md`
+   only if a run happened) is written in one pass AFTER the human has committed
+   the code, and names that commit's sha. Never two sessions writing it at once.
+6. The gate: run `scripts/check.sh` before writing the report and quote its
+   result. A task is not ready for review while `check.sh` fails, unless the
+   failure IS the finding the brief asked for.
+7. Never start the stack, never delete, never write inside an existing
+   `analytics_runs/` folder. A brief that asks for a measurement creates a NEW
+   folder and follows the ANALYTICS RUN PROTOCOL.
+
+# GIT: THE HUMAN OWNS HISTORY
+
+An agent NEVER writes git history: no `add`, `commit`, `push`, `branch`,
+`checkout`, `switch`, `stash`, `reset`, `rebase`, `merge`, `tag`, or
+`commit --amend`. It edits files and stops. The human reviews, runs
+`scripts/check.sh`, and commits; pushing is the human's alone and only ever to
+`origin/LLM_analytics`.
 
