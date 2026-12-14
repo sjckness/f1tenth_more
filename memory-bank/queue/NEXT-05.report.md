@@ -4,7 +4,8 @@
 - Date: 2026-12-14
 - Tree at start: HEAD `54e10568`, clean (pushed to `origin/LLM_analytics` first)
 - Outcome: done
-- check.sh: 9 passed, 0 failed, 2 warnings
+- Landed: `5024e467` (llm fix), `a99bf6d7` (gate + skeleton), `e04d2e9f` (scaffolding)
+- check.sh: 10 passed, 0 failed, 1 warning
 
 This working tree also carries steps 2–5 of the workflow build (the gate, the
 queue/report convention, the auditor, and the enforced permissions). They are

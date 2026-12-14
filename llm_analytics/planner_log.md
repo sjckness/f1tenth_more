@@ -32,6 +32,37 @@
 "§7" there is this log (now §9), "§8" is the bug register (now §7), "§9" is the set of
 pointers (now §8). No entry text was rewritten when the log moved to the end of the file.*
 
+### 2026-12-14 (session 5) — NEXT-05 green, and the loop around the code (gate, queue, auditor, permissions)
+
+- **Why:** the suite was red (6 failures), so nothing could separate a break from background noise;
+  and "run a task, review it, log it" had no handover format — the log protocol assumed the agent
+  updates everything at session end, with no gate and no git boundary.
+- **NEXT-05 — not stale tests: one regression and three slips.** `5736a761` (2026-10-20) added a
+  `json_schema` requiring `plan`+`unsupported` to the shared `_completion()`, which the legacy
+  planner also calls; `get_plan_from_llm()` rejects exactly that shape by name, so the legacy path
+  could not succeed. The schema is now `INTENT_JSON_SCHEMA`, passed only by
+  `get_intent_from_llm()`; payload tests are path-aware again (legacy 3 keys, v2 4); the
+  prompt-example count 14→17 records `4b9b0d45`; flake8/pep257 read the package's `setup.cfg`
+  (quote style and docstring punctuation off, docstring presence in `llm/` on);
+  `scripts/colcon_build.sh test` now sources the workspace overlay (106 false failures unsourced
+  vs 6 sourced). Suite: 341 passed, 25 skipped. Prompt sha unchanged `84ab53aa1ea8`.
+- **The gate:** `scripts/check.sh` — 10 checks (build, tests, scorer, replay, cli-doc, prompt-sha,
+  pointers, budgets, runs, runs-logged), ~40 s, no GPU or server, writes only in a tmp dir. Pins
+  the v2 prompt sha and the 19-flag CLI; first run found 7 undocumented flags (now
+  `instrument.md` §1.4), a dead `scripts/docker_orin.sh` path in `AGENTS.md`, and a capture
+  without `commands.txt` (NEXT-02-first-capture, predates D-F — warned, not fabricated).
+  `scripts/benchmarks_row.py` prints a `benchmarks.md` skeleton from `report.json`/`eval.json`;
+  `runs-logged` fails while a capture folder is not named in `benchmarks.md`.
+- **The loop:** `memory-bank/queue/{README.md,<ID>.md,<ID>.report.md}` — brief before code, report
+  after (claims are quoted commands, never adjectives); `.clinerules` gains `QUEUE, BRIEFS,
+  REPORTS` and `GIT: THE HUMAN OWNS HISTORY`; `.opencode/agents/auditor.md` + `/audit <ID>`
+  (read-only, writes only `memory-bank/audit/<ID>.md`; its first runs found the `memory.md` drift
+  register still listing NEXT-05 as unfixed, and `benchmarks_row.py` missing from the index);
+  `opencode.json` denies `git *` except the read-only subcommands, plus rm/kill/docker/apt/
+  pip-install/ros2 launch/run and the live `analytics.sh` modes; `active-task.md` is a pointer to
+  the queue.
+- **Commit:** `5024e467` (llm fix), `a99bf6d7` (gate + skeleton), `e04d2e9f` (scaffolding).
+
 ### 2026-12-11 (session 4) — the documents moved into `llm_analytics/`
 
 - **Why:** eight markdown files at the workspace root, five of them about one subject. Root now

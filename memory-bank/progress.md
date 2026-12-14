@@ -1,5 +1,15 @@
 # Progress Log
 
+- **2026-12-14 (session 5) — NEXT-05 green, and the task loop built around it.** The red suite
+  hid a regression: `5736a761` forced the v2 `json_schema` on the shared `_completion()`, so the
+  legacy planner rejected every reply; the schema is v2-only again, payload tests path-aware,
+  prompt count 14→17, flake8/pep257 read `setup.cfg`, `colcon_build.sh test` sources the overlay.
+  Suite 341 passed / 25 skipped; prompt sha unchanged. Built `scripts/check.sh` (10 checks,
+  prompt-sha + CLI pins, dead pointers, runs-logged), `scripts/benchmarks_row.py`, the
+  `memory-bank/queue/` brief/report convention, the read-only `auditor` agent (`/audit`), and
+  enforced shell permissions (no git history from agents). Commits `5024e467`, `a99bf6d7`,
+  `e04d2e9f`.
+
 - **2026-12-11 (session 4) — the LLM-analytics docs moved into `llm_analytics/`.** Root had
   eight markdown files; five were about one subject. `planner.md`, `planner_log.md`,
   `benchmarks.md`, `pipeline.md` and `instrument.md` moved with `git mv` (history follows),
@@ -69,48 +79,5 @@
   `sequential/2026-11-25-smoke-two-model-3/` (untracked, D-B). `planner.md` §2/§2.1/§4/§9 and
   `llm/README.md` + `llm/memory.md` updated; `llm_analytics.py` untouched (**83/83**),
   `scripts/test_compare_reports.py` 8/8.
-
-- **2026-11-25 (session 3) — two-model comparison (`up --model` + `compare A B`):**
-  `scripts/analytics.sh` can now launch a named `config/models.yaml` entry (`model:=`, the
-  entry's port adopted, live name in `_server/current_model`, shown by `status`) and run two
-  of them strictly back to back in `analytics_runs/sequential/<date>-A-vs-B/`, one shared
-  `commands.txt`, one `llama-server.log` per model, refusing (exit 3) to kill a server it did
-  not start. New `scripts/compare_reports.py` (stdlib reader, explicit flags) writes the single
-  `comparison.md`: metadata + command-file/prompt/`body_sha256` checks with positions, aggregate
-  table (completions, JSON valid, airlock accept/reject/by_error, median/mean wall ms, tok/s,
-  peak RSS) and one row per command with `≠ airlock` / `≠ json` / `missing`; stripped reports
-  degrade to the exchanges. `runs`/`last` skip `sequential/` unless `--sequential`. `llm_analytics.py`
-  untouched (**83/83** still pass); 8 new tests in `scripts/test_compare_reports.py` plus a
-  fixture render from `2026-11-18-20_first_attempt` (mutated copy) exercised the diff paths.
-  Live 2-model run still needs a second `models.yaml` entry.
-
-- **2026-11-25 — `planner.md` §2.1 metric cheat sheet:** one 13-row table now decodes
-  every line the `llm_analytics` summary and `report.md` header print (labels checked against
-  `format_summary()`/`_server_lines()`), including `warmup 0`/`retries 0` in `sweep`/`one`,
-  the two airlock error classes, median-vs-cold latency, prompt-cache tokens, and the RSS/KV/
-  `/metrics` limits that stay until NEXT-06. Docs only; no source touched.
-
-- **2026-11-25 — `planner.md` rebuilt around `scripts/analytics.sh`, Log moved last:** §1–§2 were
-  trimmed and deduplicated (one wrapper command table + §2.1's five traps the script cannot fix),
-  then the file was renumbered so it reads §0–§9 with the **Log as §9** (bugs §7, pointers §8),
-  13 live cross-references updated plus a note mapping the old numbers for older entries, and every
-  historical body verified byte-identical. Docs only — `planner.md` plus memory-bank bookkeeping.
-
-- **2026-11-25 — `01-index.md` reconciled with the tree (15 discrepancies):** the router now points
-  where things actually are — legacy Foxy container scripts at `src/scripts/` (not `scripts/`), four
-  uninitialised submodules plus a dead `transport_drivers` gitlink called out, six packages' code dirs
-  and `scripts/colcon_build.sh` routed, the false `corridor_perception` "empty description" and the
-  VESC-node-ownership claims fixed, mux corrected to 200/100/50/10; 124 paths machine-verified,
-  0 unresolved. Docs only — no source touched.
-
-- **2026-11-19 — `scripts/analytics.sh`, the `llm_analytics` front door (D-G):** one command
-  per intent replaces the four-step ritual — `up/status/down/probe` own the server (overrides
-  autodetected, `stack_params.yaml`'s path is the Jetson's), `one/sweep/node/live/idle` the five
-  documented paths, `replay/runs/last` the reading. It sources the env in-process, makes and
-  names the dated run folder *before* the tool starts, always passes `--out`/`--events`,
-  preflights `/health` (exit 3) and prints the equivalent `ros2 run` line. `llm_analytics.py`
-  untouched (**83/83** tests from a sourced shell); validated live end to end
-  (`up → status → probe → one → -2 → replay → last → sweep → down`) with 4 real defects fixed on
-  the way; `node`/`live`/`idle` need the full stack and stay unexercised.
 
 **Open items:** populate `03-decision-log.md` once a real design decision is made.
